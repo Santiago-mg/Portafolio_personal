@@ -6,6 +6,6 @@ export const SITE = {
   name: 'Santiago González',
   github: 'https://github.com/Santiago-mg',
   email: '', // e.g. 'santiago@…' — when set, Contact shows the big copy-to-clipboard email
-  linkedin: '', // full URL
+  linkedin: 'https://www.linkedin.com/in/santiago-gonzalez-marin', // full URL
   cv: '', // path in /public, e.g. '/cv-santiago-gonzalez.pdf'
 };
