@@ -14,7 +14,7 @@
   --wall-g: 10px;              /* gap between boards */
   --wall-tk: 6px;              /* pitch of the project tally ticks */
   --wall-ph: 700px;            /* panel height */
-  --wall-dur: 150s;            /* one loop = one set of boards (~14px/s) */
+  --wall-dur: 60s;             /* one loop = one set of boards (~35px/s) */
   --wall-cols: 9;              /* columns per set; --wall-lanes rows (see boards.ts) */
   --wall-lanes: 7;
   --wall-pad: clamp(24px, 4.4vw, 56px);
@@ -69,11 +69,7 @@
   to { transform: translate3d(0, 0, 0); }
 }
 .sg .wall[data-run="1"] .wall-track { animation-play-state: running; will-change: transform; }
-/* hover or focus inside the wall holds it */
-.sg .wall[data-run="1"]:focus-within .wall-track { animation-play-state: paused; will-change: auto; }
-@media (hover: hover) and (pointer: fine) {
-  .sg .wall[data-run="1"]:hover .wall-track { animation-play-state: paused; will-change: auto; }
-}
+/* the Pause button is the way to hold it (WCAG 2.2.2) */
 
 .sg .wall-scrim {
   position: absolute; inset: 0; pointer-events: none;
@@ -179,12 +175,12 @@
 
 /* ---------- responsive: the same wall, smaller boards ---------- */
 @media (max-width: 1023px) {
-  .sg .wall { --wall-b: 190px; --wall-tk: 5px; --wall-ph: 640px; --wall-dur: 140s; padding: 80px 0; }
+  .sg .wall { --wall-b: 190px; --wall-tk: 5px; --wall-ph: 640px; --wall-dur: 56s; padding: 80px 0; }
   .sg .wall-copy { width: min(100%, 480px); }
 }
 /* Phones: the copy sits above the wall, the panel runs edge to edge (copy stays on the page gutter). */
 @media (max-width: 767px) {
-  .sg .wall { --wall-b: 150px; --wall-tk: 4px; --wall-dur: 105s; --wall-pad: var(--gutter); padding: 56px 0; }
+  .sg .wall { --wall-b: 150px; --wall-tk: 4px; --wall-dur: 42s; --wall-pad: var(--gutter); padding: 56px 0; }
   .sg .wall-panel { display: flex; flex-direction: column; height: auto; margin-inline: calc(var(--gutter) * -1); border-inline: 0; }
   .sg .wall-copy { position: relative; order: -1; width: auto; padding: 44px var(--wall-pad) 36px; gap: 18px; }
   .sg .wall-h { font-size: clamp(34px, 11vw, 48px); }
