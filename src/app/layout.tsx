@@ -9,6 +9,7 @@ import '../styles/sections-c.css';
 import '../styles/fx.css';
 import '../styles/intro.css';
 import '../styles/atlas-scenes.css';
+import '../styles/wall.css';
 import '../styles/clouds.css';
 import '../styles/rooms.css';
 import '../styles/contrast.css';

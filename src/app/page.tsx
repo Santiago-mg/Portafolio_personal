@@ -13,6 +13,7 @@ import Work from '@/components/sections/Work';
 import Interlude from '@/components/sections/Interlude';
 import Quality from '@/components/sections/Quality';
 import Ship from '@/components/sections/Ship';
+import SkillsWall from '@/components/sections/SkillsWall';
 import Skills from '@/components/sections/Skills';
 import Changelog from '@/components/sections/Changelog';
 import About from '@/components/sections/About';
@@ -50,6 +51,7 @@ export default function Home() {
         <Interlude />
         <Quality />
         <Ship />
+        <SkillsWall />
         <CloudPassage from="dark" to="putty" variant="part" />
         <div className="room room-putty">
           <Pillars />

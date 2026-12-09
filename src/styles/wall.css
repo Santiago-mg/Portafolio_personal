@@ -1,0 +1,204 @@
+/* =====================================================================
+   Diagonal skills wall — a dark panel holding an oversized grid of square
+   "boards" (one per technology) turned -45deg, drifting along the diagonal
+   behind a left-heavy scrim. Colour comes from the room tokens, so the high
+   contrast theme (black canvas, white text) needs no rules of its own.
+   Motion is transform only: one CSS animation on the track, moving it by
+   exactly one set of boards (the set is rendered twice), so the loop is
+   seamless. SkillsWall.tsx flips [data-run] to start/stop it.
+   ===================================================================== */
+
+.sg .wall {
+  /* ---- tunables ---- */
+  --wall-b: 216px;             /* board edge */
+  --wall-g: 10px;              /* gap between boards */
+  --wall-tk: 6px;              /* pitch of the project tally ticks */
+  --wall-ph: 700px;            /* panel height */
+  --wall-dur: 150s;            /* one loop = one set of boards (~14px/s) */
+  --wall-cols: 9;              /* columns per set; --wall-lanes rows (see boards.ts) */
+  --wall-lanes: 7;
+  --wall-pad: clamp(24px, 4.4vw, 56px);
+
+  --wall-u: calc(var(--wall-b) + var(--wall-g));
+  --wall-p: calc(var(--wall-u) * var(--wall-cols));
+  --wall-line: color-mix(in srgb, var(--ink) 16%, transparent);
+  padding: 96px 0;
+}
+
+/* ---------- the panel ---------- */
+/* Same gutter as .wrap, so the panel's outer edges sit on the page's outer drafting guides
+   (64px at 1440). It may run a little wider than the text column on big screens, then stops. */
+.sg .wall-in { width: 100%; max-width: calc(1344px + 2 * var(--gutter)); margin: 0 auto; padding: 0 var(--gutter); }
+.sg .wall-panel {
+  position: relative; isolation: isolate;
+  height: var(--wall-ph); overflow: hidden;
+  background: color-mix(in srgb, var(--paper) 55%, #000);
+  border: 1px solid var(--rule-2);
+  color: var(--ink);
+}
+/* corner markers, like the evidence panel's */
+.sg .wall-panel::after {
+  content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none;
+  background-image:
+    linear-gradient(var(--ink), var(--ink)), linear-gradient(var(--ink), var(--ink)),
+    linear-gradient(var(--ink), var(--ink)), linear-gradient(var(--ink), var(--ink));
+  background-size: 4px 4px; background-repeat: no-repeat;
+  background-position: 0 0, 100% 0, 0 100%, 100% 100%;
+}
+
+/* ---------- the visual field ---------- */
+.sg .wall-vis { position: absolute; inset: 0; overflow: hidden; }
+/* a field exactly one set wide, centred on the panel and turned; the track slides inside it */
+.sg .wall-field {
+  position: absolute; left: 50%; top: 50%;
+  width: var(--wall-p);
+  height: calc(var(--wall-u) * var(--wall-lanes) - var(--wall-g));
+  transform: translate(-50%, -50%) rotate(-45deg);
+}
+.sg .wall-track {
+  display: grid; width: max-content;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(var(--wall-lanes), var(--wall-b));
+  grid-auto-columns: var(--wall-b);
+  gap: var(--wall-g);
+  animation: wall-drift var(--wall-dur) linear infinite paused;
+}
+/* up the diagonal: from one set behind to rest */
+@keyframes wall-drift {
+  from { transform: translate3d(calc(var(--wall-p) * -1), 0, 0); }
+  to { transform: translate3d(0, 0, 0); }
+}
+.sg .wall[data-run="1"] .wall-track { animation-play-state: running; will-change: transform; }
+/* hover or focus inside the wall holds it */
+.sg .wall[data-run="1"]:focus-within .wall-track { animation-play-state: paused; will-change: auto; }
+@media (hover: hover) and (pointer: fine) {
+  .sg .wall[data-run="1"]:hover .wall-track { animation-play-state: paused; will-change: auto; }
+}
+
+.sg .wall-scrim {
+  position: absolute; inset: 0; pointer-events: none;
+  /* the left-heavy scrim, plus a little more over the copy column so the headline stays clean */
+  background:
+    linear-gradient(90deg, rgba(0, 0, 0, .35), rgba(0, 0, 0, 0) 46%),
+    linear-gradient(90deg, rgba(0, 0, 0, .8), rgba(0, 0, 0, .3));
+}
+
+/* ---------- a board ---------- */
+.sg .wall-b {
+  position: relative; overflow: hidden;
+  display: flex; flex-direction: column;
+  padding: calc(var(--wall-b) * .075);
+  border: 1px solid var(--wall-line);
+  background: var(--fill, transparent);
+  color: var(--ink);
+}
+.sg .wall-b.t1 { --fill: color-mix(in srgb, var(--ink) 5%, transparent); }
+.sg .wall-b.t2 { --fill: color-mix(in srgb, var(--ink) 9%, transparent); }
+.sg .wall-b.t3 { --fill: color-mix(in srgb, var(--ink) 14%, transparent); }
+.sg .wall-b.is-total { --fill: color-mix(in srgb, var(--ink) 20%, transparent); border-color: color-mix(in srgb, var(--ink) 55%, transparent); }
+
+.sg .wall-g {
+  padding-right: 30px;
+  font-size: max(10px, calc(var(--wall-b) * .052)); line-height: 1.2; font-weight: 500;
+  letter-spacing: .03em; text-transform: uppercase; color: var(--ink-2);
+}
+.sg .wall-n {
+  margin-top: auto; padding-bottom: calc(var(--wall-b) * .06);
+  font-size: calc(var(--wall-b) * var(--s, .12)); line-height: .94; font-weight: 500;
+  letter-spacing: var(--track); text-transform: uppercase; overflow-wrap: anywhere; text-wrap: balance;
+}
+.sg .wall-c {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  font-size: max(11px, calc(var(--wall-b) * .056)); line-height: 1.2; font-weight: 500; color: var(--ink-2);
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+/* tally: one tick per project in the portfolio, filled for the ones that prove it */
+.sg .wall-c::after {
+  content: ""; flex: none;
+  width: calc(13 * var(--wall-tk) - 2px); height: 8px;
+  background: linear-gradient(90deg, var(--ink) calc(var(--n) * var(--wall-tk) - 2px), color-mix(in srgb, var(--ink) 24%, transparent) 0);
+  -webkit-mask-image: repeating-linear-gradient(90deg, #000 0 calc(var(--wall-tk) - 2px), transparent 0 var(--wall-tk));
+  mask-image: repeating-linear-gradient(90deg, #000 0 calc(var(--wall-tk) - 2px), transparent 0 var(--wall-tk));
+}
+/* the green check: passed */
+.sg .wall-b::after {
+  content: ""; position: absolute; top: calc(var(--wall-b) * .075 - 2px); right: calc(var(--wall-b) * .075 - 2px);
+  width: 20px; height: 20px;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%233ccb7f' stroke-width='2' stroke-linecap='square'%3E%3Cpath d='M3.5 8.5l3 3 6-7'/%3E%3C/svg%3E") center / 12px 12px no-repeat,
+    var(--pass-tint);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pass) 55%, transparent);
+}
+
+/* ---------- copy over the wall ---------- */
+.sg .wall-copy {
+  position: absolute; left: 0; top: 0; bottom: 0; z-index: 2;
+  display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 22px;
+  width: min(100%, 620px); padding: 56px var(--wall-pad);
+}
+.sg .wall-h {
+  margin: 0;
+  font-family: var(--f-disp); font-size: clamp(36px, 4.45vw, 64px); line-height: .98; font-weight: 500; /* clears the comma's tail */
+  letter-spacing: var(--track); text-transform: uppercase; color: var(--ink);
+  overflow-wrap: break-word;
+}
+.sg .wall-h span { display: block; }
+/* "Herramientas," is the longest word on the wall: a size where it fits the column */
+.sg .wall[data-lang="es"] .wall-h { font-size: clamp(32px, 3.7vw, 52px); }
+.sg .wall-p {
+  margin: 0; max-width: 32ch;
+  font-size: clamp(16px, 1.45vw, 20px); line-height: 1.25; letter-spacing: -.01em; color: var(--ink);
+}
+.sg .wall-act {
+  display: inline-flex; align-items: center; gap: 14px; min-height: 44px; margin-top: 6px; padding: 0 14px 0 18px;
+  background: var(--ink); color: var(--paper);
+  font-family: var(--f-text); font-size: 12px; line-height: 1; font-weight: 500; letter-spacing: var(--track); text-transform: uppercase; text-decoration: none;
+  transition: opacity 200ms ease, transform 140ms var(--ease-out);
+  -webkit-tap-highlight-color: transparent;
+}
+.sg .wall-arrow { flex: none; box-sizing: content-box; padding-left: 14px; border-left: 1px solid color-mix(in srgb, var(--paper) 35%, transparent); transition: transform 200ms var(--ease-out); }
+.sg .wall-act:active { transform: scale(.97); }
+@media (hover: hover) and (pointer: fine) {
+  .sg .wall-act:hover { opacity: .86; }
+  .sg .wall-act:hover .wall-arrow { transform: translateY(2px); }
+}
+
+.sg .wall-pause {
+  position: absolute; left: var(--wall-pad); bottom: 28px; z-index: 3;
+  display: inline-flex; align-items: center; gap: 8px; min-height: 32px; padding: 0 12px 0 10px;
+  border: 1px solid var(--ink); background: var(--paper); color: var(--ink); cursor: pointer;
+  font-family: var(--f-text); font-size: 12px; line-height: 1; font-weight: 500; letter-spacing: var(--track); text-transform: uppercase;
+  transition: background-color 200ms ease, color 200ms ease, transform 140ms var(--ease-out);
+  -webkit-tap-highlight-color: transparent;
+}
+.sg .wall-pause[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.sg .wall-pause:active { transform: scale(.97); }
+@media (hover: hover) and (pointer: fine) {
+  .sg .wall-pause:not([aria-pressed="true"]):hover { background: var(--wash); }
+}
+
+/* ---------- responsive: the same wall, smaller boards ---------- */
+@media (max-width: 1023px) {
+  .sg .wall { --wall-b: 190px; --wall-tk: 5px; --wall-ph: 640px; --wall-dur: 140s; padding: 80px 0; }
+  .sg .wall-copy { width: min(100%, 480px); }
+}
+/* Phones: the copy sits above the wall, the panel runs edge to edge (copy stays on the page gutter). */
+@media (max-width: 767px) {
+  .sg .wall { --wall-b: 150px; --wall-tk: 4px; --wall-dur: 105s; --wall-pad: var(--gutter); padding: 56px 0; }
+  .sg .wall-panel { display: flex; flex-direction: column; height: auto; margin-inline: calc(var(--gutter) * -1); border-inline: 0; }
+  .sg .wall-copy { position: relative; order: -1; width: auto; padding: 44px var(--wall-pad) 36px; gap: 18px; }
+  .sg .wall-h { font-size: clamp(34px, 11vw, 48px); }
+  .sg .wall[data-lang="es"] .wall-h { font-size: clamp(30px, 9vw, 44px); }
+  .sg .wall-p { max-width: 32ch; font-size: 17px; }
+  .sg .wall-vis { position: relative; inset: auto; height: 380px; border-top: 1px solid var(--rule-2); }
+  .sg .wall-scrim { background: linear-gradient(180deg, rgba(0, 0, 0, .8), rgba(0, 0, 0, .3)); }
+  .sg .wall-pause { left: auto; right: var(--wall-pad); bottom: 24px; }
+}
+
+/* ---------- reduced motion: the wall rests (the global rule already stops the animation) ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .sg .wall-track { animation: none; will-change: auto; }
+  .sg .wall-pause { display: none; }
+  .sg .wall-act, .sg .wall-arrow { transition: none; }
+  .sg .wall-act:active { transform: none; }
+}
