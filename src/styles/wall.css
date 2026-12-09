@@ -6,7 +6,18 @@
    Motion is transform only: one CSS animation on the track, moving it by
    exactly one set of boards (the set is rendered twice), so the loop is
    seamless. SkillsWall.tsx flips [data-run] to start/stop it.
+
+   The wall is also a live test run of the skills. Its resting look is the
+   finished run (every check green, every tally filled), so reduced motion
+   and the "done" state need no rules. Before the first run [data-suite=idle]
+   dims the boards; [data-suite=run] plays the wave, each board timed from its
+   column and lane (--c, --l, with --w0 / --ws set per run by motion.ts).
+   Animations touch transform and opacity only; the counter is a registered
+   integer, so no script ticks it. A chip row marks boards [data-s=hit|dim],
+   and one overlay, moved with --mx / --my, lights the boards under a fine pointer.
    ===================================================================== */
+
+@property --wall-n { syntax: "<integer>"; inherits: false; initial-value: 0; }
 
 .sg .wall {
   /* ---- tunables ---- */
@@ -18,12 +29,18 @@
   --wall-cols: 9;              /* columns per set; --wall-lanes rows (see boards.ts) */
   --wall-lanes: 7;
   --wall-pad: clamp(24px, 4.4vw, 56px);
+  --wall-on: 600ms;            /* a board turning on */
+  --wall-run: calc((var(--sw, 1.8) + .92) * 1s); /* the whole run: the sweep, the jitter and the last board's finish */
+  --wall-lens: 460px;          /* diameter of the pointer light */
+  --wall-play: running;        /* Pause turns this to paused (see [data-run="0"]) */
 
   --wall-u: calc(var(--wall-b) + var(--wall-g));
   --wall-p: calc(var(--wall-u) * var(--wall-cols));
   --wall-line: color-mix(in srgb, var(--ink) 16%, transparent);
+  --wall-bg: color-mix(in srgb, var(--paper) 55%, #000);
   padding: 96px 0;
 }
+.sg .wall[data-run="0"] { --wall-play: paused; }
 
 /* ---------- the panel ---------- */
 /* Same gutter as .wrap, so the panel's outer edges sit on the page's outer drafting guides
@@ -31,8 +48,9 @@
 .sg .wall-in { width: 100%; max-width: calc(1344px + 2 * var(--gutter)); margin: 0 auto; padding: 0 var(--gutter); }
 .sg .wall-panel {
   position: relative; isolation: isolate;
+  display: flex; flex-direction: column;
   height: var(--wall-ph); overflow: hidden;
-  background: color-mix(in srgb, var(--paper) 55%, #000);
+  background: var(--wall-bg);
   border: 1px solid var(--rule-2);
   color: var(--ink);
 }
@@ -81,6 +99,8 @@
 
 /* ---------- a board ---------- */
 .sg .wall-b {
+  /* when the wave reaches this board: its place along the wave, held between 0 and the sweep, plus a little jitter */
+  --d: calc(min(var(--sw, 1.8), max(0, (var(--c, 0) + var(--wk, .2) * var(--l, 0) - var(--w0, 0)) * var(--ws, .3))) * 1s + var(--j, 0) * 1ms);
   position: relative; overflow: hidden;
   display: flex; flex-direction: column;
   padding: calc(var(--wall-b) * .075);
@@ -108,29 +128,91 @@
   font-size: max(11px, calc(var(--wall-b) * .056)); line-height: 1.2; font-weight: 500; color: var(--ink-2);
   font-variant-numeric: tabular-nums; white-space: nowrap;
 }
-/* tally: one tick per project in the portfolio, filled for the ones that prove it */
-.sg .wall-c::after {
-  content: ""; flex: none;
-  width: calc(13 * var(--wall-tk) - 2px); height: 8px;
-  background: linear-gradient(90deg, var(--ink) calc(var(--n) * var(--wall-tk) - 2px), color-mix(in srgb, var(--ink) 24%, transparent) 0);
+/* tally: one tick per project in the portfolio, filled for the ones that prove it.
+   The track is masked into ticks; the fill is a plain bar sliding its width in (transform only). */
+.sg .wall-t {
+  position: relative; flex: none; overflow: hidden;
+  width: calc(var(--np, 13) * var(--wall-tk) - 2px); height: 8px;
+  background: color-mix(in srgb, var(--ink) 24%, transparent);
   -webkit-mask-image: repeating-linear-gradient(90deg, #000 0 calc(var(--wall-tk) - 2px), transparent 0 var(--wall-tk));
   mask-image: repeating-linear-gradient(90deg, #000 0 calc(var(--wall-tk) - 2px), transparent 0 var(--wall-tk));
 }
-/* the green check: passed */
-.sg .wall-b::after {
-  content: ""; position: absolute; top: calc(var(--wall-b) * .075 - 2px); right: calc(var(--wall-b) * .075 - 2px);
+.sg .wall-t b { position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--n) * var(--wall-tk) - 2px); background: var(--ink); transform-origin: 0 50%; }
+/* the check: a grey outline until the run reaches the board, then a green mark laid over it */
+.sg .wall-k {
+  position: absolute; z-index: 1; top: calc(var(--wall-b) * .075 - 2px); right: calc(var(--wall-b) * .075 - 2px);
   width: 20px; height: 20px;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 34%, transparent);
+  transition: filter 320ms var(--ease-out);
+}
+.sg .wall-k::before {
+  content: ""; position: absolute; inset: 0;
+  /* opaque on purpose: it hides the grey outline, and repeats what the board paints behind it */
   background:
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%233ccb7f' stroke-width='2' stroke-linecap='square'%3E%3Cpath d='M3.5 8.5l3 3 6-7'/%3E%3C/svg%3E") center / 12px 12px no-repeat,
-    var(--pass-tint);
+    linear-gradient(var(--pass-tint), var(--pass-tint)),
+    linear-gradient(var(--fill, transparent), var(--fill, transparent)),
+    var(--wall-bg);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pass) 55%, transparent);
 }
 
+/* ---------- suite run ---------- */
+/* before the first run: dim boards, grey checks, empty tallies */
+.sg .wall[data-suite="idle"] .wall-b { opacity: .34; }
+.sg .wall[data-suite="idle"] .wall-k::before { opacity: 0; }
+.sg .wall[data-suite="idle"] .wall-t b { transform: scaleX(0); }
+/* the wave: each animation holds its first frame until the board's turn (fill: backwards) and ends on the resting look */
+.sg .wall[data-suite="run"] .wall-b { animation: wall-on var(--wall-on) var(--ease-out) var(--d) backwards; animation-play-state: var(--wall-play); }
+.sg .wall[data-suite="run"] .wall-k::before { animation: wall-pop 520ms var(--ease-out) calc(var(--d) + 100ms) backwards; animation-play-state: var(--wall-play); }
+.sg .wall[data-suite="run"] .wall-t b { animation: wall-fill 560ms var(--ease-out) calc(var(--d) + 160ms) backwards; animation-play-state: var(--wall-play); }
+@keyframes wall-on { from { opacity: .34; } }
+@keyframes wall-pop {
+  from { opacity: 0; transform: scale(.55); }
+  55% { opacity: 1; transform: scale(1.12); }
+}
+@keyframes wall-fill { from { transform: scaleX(0); } }
+
+/* ---------- group filter: the group stays lit, the rest drops back ---------- */
+.sg .wall-b::before {
+  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 60%, transparent);
+  opacity: 0; transition: opacity 320ms var(--ease-out);
+}
+.sg .wall-b::after {
+  content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none;
+  background: var(--wall-bg);
+  opacity: 0; transition: opacity 320ms var(--ease-out);
+}
+.sg .wall-b[data-s="hit"]::before { opacity: 1; }
+.sg .wall-b[data-s="dim"]::after { opacity: .8; }
+.sg .wall-b[data-s="hit"] .wall-k {
+  filter: drop-shadow(0 0 3px color-mix(in srgb, var(--pass) 90%, transparent)) drop-shadow(0 0 9px color-mix(in srgb, var(--pass) 50%, transparent));
+}
+
+/* ---------- pointer light ---------- */
+/* One overlay, never one rule per board. It does not paint light over the wall: it brightens what is
+   already there (backdrop-filter), so plates, hairlines and type under the pointer lift while the dark
+   ground stays dark. A faint wash of the ink colour keeps a soft glow where backdrop-filter is missing.
+   The mask is fixed to the overlay, so following the pointer is a transform. It sits under the scrim. */
+.sg .wall-lens {
+  position: absolute; left: 0; top: 0; z-index: 0; pointer-events: none;
+  width: var(--wall-lens); height: var(--wall-lens);
+  transform: translate3d(calc(var(--mx, -999px) - var(--wall-lens) / 2), calc(var(--my, -999px) - var(--wall-lens) / 2), 0);
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--ink) 9%, transparent), transparent);
+  -webkit-backdrop-filter: brightness(1.8) contrast(1.08); backdrop-filter: brightness(1.8) contrast(1.08);
+  -webkit-mask-image: radial-gradient(closest-side, #000 20%, transparent); mask-image: radial-gradient(closest-side, #000 20%, transparent);
+  opacity: 0; transition: opacity 280ms var(--ease-out), transform 170ms var(--ease-out);
+}
+.sg .wall-panel[data-spot] .wall-lens { opacity: 1; will-change: transform, opacity; }
+/* the first frame after the pointer arrives jumps to it instead of gliding from where it left */
+.sg .wall-panel[data-snap] .wall-lens { transition: opacity 280ms var(--ease-out); }
+@media (hover: none), (pointer: coarse) { .sg .wall-lens { display: none; } }
+
 /* ---------- copy over the wall ---------- */
 .sg .wall-copy {
-  position: absolute; left: 0; top: 0; bottom: 0; z-index: 2;
+  position: relative; z-index: 2; flex: 1 1 auto; min-height: 0;
   display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 22px;
-  width: min(100%, 620px); padding: 56px var(--wall-pad);
+  width: min(100%, 620px); padding: 40px var(--wall-pad) 28px;
 }
 .sg .wall-h {
   margin: 0;
@@ -159,8 +241,49 @@
   .sg .wall-act:hover .wall-arrow { transform: translateY(2px); }
 }
 
+/* the run's readout: a mono line that counts, then settles on the result, and the way to run it again */
+.sg .wall-run {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; max-width: 100%; margin-top: -6px; padding: 0 10px 0 12px;
+  /* a plate under the small mono type, so it stays legible wherever a board's lettering passes behind it */
+  background: color-mix(in srgb, var(--wall-bg) 90%, transparent); border: 1px solid var(--rule-2);
+}
+.sg .wall-st {
+  position: relative; display: flex; align-items: center; min-height: 32px; margin: 0;
+  font-family: var(--f-code); font-size: 12.5px; line-height: 1.3; color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.sg .wall-st-end { display: inline-flex; align-items: center; gap: 7px; }
+.sg .wall-st-run[data-off] { position: absolute; left: 0; visibility: hidden; } /* keeps counting while a group is shown */
+.sg .wall-ok { flex: none; color: var(--pass-ink); }
+.sg .wall-ct { display: inline-block; min-width: 2ch; text-align: right; color: var(--ink); counter-reset: wall-c var(--wall-n); }
+.sg .wall[data-suite="run"] .wall-ct { animation: wall-count var(--wall-run) linear both; animation-play-state: var(--wall-play); }
+.sg .wall-ct::before { content: counter(wall-c); }
+@keyframes wall-count { from { --wall-n: 0; } to { --wall-n: var(--tt, 62); } }
+
+.sg .wall-again {
+  display: inline-flex; align-items: center; gap: 7px; min-height: 32px; padding: 0 2px;
+  border: 0; background: none; color: var(--ink-2); cursor: pointer;
+  font-family: var(--f-text); font-size: 12px; line-height: 1; font-weight: 500; letter-spacing: var(--track); text-transform: uppercase;
+  text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--ink) 35%, transparent); text-underline-offset: 5px;
+  transition: color 200ms ease, text-decoration-color 200ms ease, transform 140ms var(--ease-out);
+  -webkit-tap-highlight-color: transparent;
+}
+.sg .wall-redo { flex: none; transition: transform 360ms var(--ease-out); }
+.sg .wall-again[aria-disabled="true"] { color: var(--muted); cursor: default; text-decoration-color: transparent; }
+.sg .wall-again:not([aria-disabled="true"]):active { transform: scale(.97); }
+@media (hover: hover) and (pointer: fine) {
+  .sg .wall-again:not([aria-disabled="true"]):hover { color: var(--ink); text-decoration-color: var(--ink); }
+  .sg .wall-again:not([aria-disabled="true"]):hover .wall-redo { transform: rotate(180deg); }
+}
+
+/* ---------- the bar: Pause and the group filter, a runner's toolbar along the panel's foot ---------- */
+.sg .wall-bar {
+  position: relative; z-index: 3; flex: none;
+  display: flex; align-items: flex-start; gap: 10px 16px; padding: 12px var(--wall-pad);
+  background: var(--wall-bg); border-top: 1px solid var(--rule-2);
+}
 .sg .wall-pause {
-  position: absolute; left: var(--wall-pad); bottom: 28px; z-index: 3;
+  flex: none;
   display: inline-flex; align-items: center; gap: 8px; min-height: 32px; padding: 0 12px 0 10px;
   border: 1px solid var(--ink); background: var(--paper); color: var(--ink); cursor: pointer;
   font-family: var(--f-text); font-size: 12px; line-height: 1; font-weight: 500; letter-spacing: var(--track); text-transform: uppercase;
@@ -172,29 +295,58 @@
 @media (hover: hover) and (pointer: fine) {
   .sg .wall-pause:not([aria-pressed="true"]):hover { background: var(--wash); }
 }
+.sg .wall-chips { display: flex; flex-wrap: wrap; gap: 6px; flex: 1 1 0; min-width: 0; padding-left: 16px; border-left: 1px solid var(--rule-2); }
+.sg .wall-chip {
+  flex: none; min-height: 32px; padding: 0 11px;
+  border: 1px solid var(--rule-2); background: transparent; color: var(--ink-2); cursor: pointer; white-space: nowrap;
+  font-family: var(--f-text); font-size: 12px; line-height: 1; font-weight: 500; letter-spacing: var(--track); text-transform: uppercase;
+  transition: background-color 200ms ease, color 200ms ease, border-color 200ms ease, transform 140ms var(--ease-out);
+  -webkit-tap-highlight-color: transparent;
+}
+.sg .wall-chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.sg .wall-chip:active { transform: scale(.97); }
+@media (hover: hover) and (pointer: fine) {
+  .sg .wall-chip[aria-pressed="false"]:hover { border-color: var(--ink); color: var(--ink); }
+}
 
 /* ---------- responsive: the same wall, smaller boards ---------- */
 @media (max-width: 1023px) {
   .sg .wall { --wall-b: 190px; --wall-tk: 5px; --wall-ph: 640px; --wall-dur: 56s; padding: 80px 0; }
   .sg .wall-copy { width: min(100%, 480px); }
+  /* the bar becomes Pause plus one horizontal scroller of chips, faded at both edges */
+  .sg .wall-bar { align-items: center; gap: 0; padding: 4px 0 4px var(--wall-pad); }
+  .sg .wall-chips {
+    flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
+    padding: 8px var(--wall-pad) 8px 18px; border-left: 0;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 18px, #000 calc(100% - 26px), transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0, #000 18px, #000 calc(100% - 26px), transparent 100%);
+  }
+  .sg .wall-chips::-webkit-scrollbar { display: none; }
 }
 /* Phones: the copy sits above the wall, the panel runs edge to edge (copy stays on the page gutter). */
 @media (max-width: 767px) {
   .sg .wall { --wall-b: 150px; --wall-tk: 4px; --wall-dur: 42s; --wall-pad: var(--gutter); padding: 56px 0; }
-  .sg .wall-panel { display: flex; flex-direction: column; height: auto; margin-inline: calc(var(--gutter) * -1); border-inline: 0; }
-  .sg .wall-copy { position: relative; order: -1; width: auto; padding: 44px var(--wall-pad) 36px; gap: 18px; }
+  .sg .wall-panel { height: auto; margin-inline: calc(var(--gutter) * -1); border-inline: 0; }
+  .sg .wall-copy { order: -1; flex: none; width: auto; padding: 44px var(--wall-pad) 32px; gap: 18px; }
   .sg .wall-h { font-size: clamp(34px, 11vw, 48px); }
   .sg .wall[data-lang="es"] .wall-h { font-size: clamp(30px, 9vw, 44px); }
   .sg .wall-p { max-width: 32ch; font-size: 17px; }
   .sg .wall-vis { position: relative; inset: auto; height: 380px; border-top: 1px solid var(--rule-2); }
   .sg .wall-scrim { background: linear-gradient(180deg, rgba(0, 0, 0, .8), rgba(0, 0, 0, .3)); }
-  .sg .wall-pause { left: auto; right: var(--wall-pad); bottom: 24px; }
 }
 
 /* ---------- reduced motion: the wall rests (the global rule already stops the animation) ---------- */
 @media (prefers-reduced-motion: reduce) {
   .sg .wall-track { animation: none; will-change: auto; }
   .sg .wall-pause { display: none; }
-  .sg .wall-act, .sg .wall-arrow { transition: none; }
-  .sg .wall-act:active { transform: none; }
+  .sg .wall-chips { padding-left: 0; border-left: 0; }
+  @media (max-width: 1023px) {
+    .sg .wall-bar { padding-left: calc(var(--wall-pad) - 18px); }
+    .sg .wall-chips { padding-left: 18px; }
+  }
+  .sg .wall-act, .sg .wall-arrow, .sg .wall-chip, .sg .wall-redo { transition: none; }
+  .sg .wall-act:active, .sg .wall-chip:active { transform: none; }
+  /* the light still follows the pointer, without easing; a group change is a short fade, not a glide */
+  .sg .wall-lens { transition: none; will-change: auto; }
+  .sg .wall-b::before, .sg .wall-b::after, .sg .wall-k { transition-duration: 150ms; }
 }

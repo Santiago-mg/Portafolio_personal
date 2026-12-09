@@ -13,6 +13,8 @@ export type Board = {
   group: string;
   /** projects that prove it */
   n: number;
+  /** index of its group in WALL_GROUPS (-1 for the total board) */
+  gi: number;
   /** 0-3: which fill the board gets */
   tone: number;
   total?: boolean;
@@ -42,17 +44,27 @@ export const WALL_GROUPS = GROUPS.map(([g, techs]) => [g, techs.filter((t) => !t
 export const TOTAL_TOOLS = WALL_GROUPS.reduce((sum, [, t]) => sum + t.length, 0);
 export const TOTAL_PROJECTS = PROJECTS.length;
 
+/** What a group filter reports: its tools on the wall and the distinct projects that prove them. */
+export const GROUP_STATS = WALL_GROUPS.map(([group, techs]) => ({
+  group,
+  tools: techs.length,
+  projects: new Set(techs.flatMap((tech) => tech[1])).size,
+}));
+
+/** The suite run: seconds the wave takes to cross the panel, and how much each lane lags the one before. */
+export const RUN = { sweep: 1.8, skew: 0.2 } as const;
+
 function buildBoards(): Board[] {
   // One from each group in turn, so neighbours on the wall come from different groups.
   const list: Board[] = [];
   const rounds = Math.max(...WALL_GROUPS.map(([, t]) => t.length));
   for (let r = 0; r < rounds; r++) {
-    for (const [group, techs] of WALL_GROUPS) {
+    WALL_GROUPS.forEach(([group, techs], gi) => {
       const t = techs[r];
-      if (t) list.push({ key: t[0], name: t[0], group, n: t[1].length, tone: 0 });
-    }
+      if (t) list.push({ key: t[0], name: t[0], group, gi, n: t[1].length, tone: 0 });
+    });
   }
-  list.splice(Math.min(TOTAL_AT, list.length), 0, { key: '·total', name: '', group: '', n: TOTAL_PROJECTS, tone: 3, total: true });
+  list.splice(Math.min(TOTAL_AT, list.length), 0, { key: '·total', name: '', group: '', gi: -1, n: TOTAL_PROJECTS, tone: 3, total: true });
   // The grid is LANES rows tall: complete the last column by repeating from the start.
   for (let i = 0; list.length % LANES; i++) list.push({ ...list[i], key: `${list[i].key}·${i}` });
   return list.map((b, i) => {
@@ -74,9 +86,12 @@ export function nameScale(name: string): number {
   return s;
 }
 
-export const T: Record<Lang, {
+type Copy = {
   title: [string, string]; sentence: string; action: string; pause: string; list: string; projects: (n: number) => string; tools: string; total: string; group: (g: string) => string;
-}> = {
+  all: string; filter: string; replay: string; running: (n: number) => string; passed: (n: number, p: number) => string; toolsN: (n: number) => string;
+};
+
+export const T: Record<Lang, Copy> = {
   en: {
     title: ['Tools,', 'proven.'],
     sentence: "Every board is a technology I've used in a shipped or tested project.",
@@ -87,6 +102,12 @@ export const T: Record<Lang, {
     tools: 'tools',
     total: 'Total',
     group: (g) => g,
+    all: 'All',
+    filter: 'Filter by group',
+    replay: 'Run again',
+    running: (n) => `Running ${n} checks…`,
+    passed: (n, p) => `${n} passed · ${p} projects · 0 failed`,
+    toolsN: (n) => `${n} ${n === 1 ? 'tool' : 'tools'}`,
   },
   es: {
     title: ['Herramientas,', 'probadas.'],
@@ -98,5 +119,11 @@ export const T: Record<Lang, {
     tools: 'herramientas',
     total: 'Total',
     group: (g) => GROUP_ES[g] ?? g,
+    all: 'Todas',
+    filter: 'Filtrar por grupo',
+    replay: 'Ejecutar de nuevo',
+    running: (n) => `Ejecutando ${n} pruebas…`,
+    passed: (n, p) => `${n} aprobadas · ${p} proyectos · 0 fallidas`,
+    toolsN: (n) => `${n} ${n === 1 ? 'herramienta' : 'herramientas'}`,
   },
 };
