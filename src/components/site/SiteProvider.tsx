@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 export type Theme = 'light' | 'dark' | 'contrast';
 export type Lang = 'en' | 'es';
@@ -31,8 +31,8 @@ export default function SiteProvider({ children }: { children: React.ReactNode }
   const [theming, setTheming] = useState(false);
   const t = useRef<number | undefined>(undefined);
 
-  /* eslint-disable react-hooks/set-state-in-effect -- persisted prefs exist only in the browser; read them after hydration to avoid a mismatch */
-  useEffect(() => {
+  /* eslint-disable react-hooks/set-state-in-effect -- persisted prefs exist only in the browser; read them after hydration (before the first paint) to avoid a mismatch */
+  useLayoutEffect(() => {
     try {
       const th = localStorage.getItem('sg-theme') as Theme | null;
       const lg = localStorage.getItem('sg-lang') as Lang | null;

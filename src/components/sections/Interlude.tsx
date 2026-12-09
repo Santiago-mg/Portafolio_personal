@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSite } from '@/components/site/SiteProvider';
 import FlyingPosters from '@/components/gallery/FlyingPosters';
-import { POSTER_RADIUS, projectPosters } from '@/components/gallery/posterImages';
+import { POSTER_RADIUS, paletteFor, projectPosters } from '@/components/gallery/posterImages';
 import { useReducedMotion } from '@/components/gallery/hooks';
 import { PROJECTS } from '@/content/projects';
 
@@ -42,7 +42,8 @@ const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(mi
  * Decorative; screen readers get one sentence.
  */
 export default function Interlude() {
-  const { lang, booted } = useSite();
+  const { lang, theme, booted } = useSite();
+  const palette = paletteFor(theme);
   const reduce = useReducedMotion();
   const rootRef = useRef<HTMLElement>(null);
   const rowRefs = useRef<(HTMLDivElement | null)[]>([]);
@@ -69,11 +70,12 @@ export default function Interlude() {
   }, []);
 
   // Posters are drawn when the browser is idle after boot (or as soon as the band is near).
+  // A theme switch draws the other palette; the current posters stay until it is ready.
   useEffect(() => {
     if (!booted && !near) return;
     let alive = true;
     const start = () => {
-      projectPosters('portrait').then(
+      projectPosters('portrait', palette).then(
         (urls) => {
           if (alive) setPosters(urls);
         },
@@ -90,7 +92,7 @@ export default function Interlude() {
       if (idle) window.cancelIdleCallback(idle);
       window.clearTimeout(timer);
     };
-  }, [booted, near]);
+  }, [booted, near, palette]);
 
   // Band size → poster layout.
   useEffect(() => {

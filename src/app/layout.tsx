@@ -11,6 +11,7 @@ import '../styles/intro.css';
 import '../styles/atlas-scenes.css';
 import '../styles/clouds.css';
 import '../styles/rooms.css';
+import '../styles/contrast.css';
 
 // One grotesk for everything; a monospace only where the content is literally code.
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });

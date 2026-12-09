@@ -1,0 +1,138 @@
+/* =====================================================================
+   High contrast — the same page as the dark Atlas design, with a stronger
+   palette. Layout, scenes and motion are shared; only colour, outline and
+   hairline values change here (no display / size / position / filter rules).
+   Loaded last, so every rule is scoped `.sg[data-theme="contrast"]`.
+   Ratios: ink #fff on #000 21:1 · muted #c2c2c2 11.8 · rule #6e6e6e 4.1.
+   Putty rooms keep their #c4c3b6 wall: ink #000 11.8 · ink-2 #1a1917 9.9 ·
+   muted #292823 8.3 · pass-ink #04331a 7.9 (7.2 on its own tint).
+   ===================================================================== */
+
+/* ---------- canvas ---------- */
+html:has(.sg[data-theme="contrast"]) { background: #000000; color-scheme: dark; }
+
+/* ---------- tokens: charcoal rooms become black ---------- */
+.sg[data-theme="contrast"] {
+  --paper: #000000; --raised: #000000; --sunken: #000000; --code-bg: #000000;
+  --ink: #ffffff;              /* 21:1 */
+  --ink-2: #ececec;            /* 17.8:1 */
+  --muted: #c2c2c2;            /* 11.8:1 */
+  --rule: #6e6e6e;             /* 4.1:1 */
+  --rule-2: #8c8c8c;           /* 6.3:1 */
+  --pass: #3ccb7f;             /* 10.0:1 */
+  --pass-ink: #6ee7a3;         /* 13.6:1 */
+  --pass-tint: rgba(60, 203, 127, .16);
+  --pending: #ffb938; --pending-tint: rgba(255, 185, 56, .16);
+  --fail: #ff8d78; --fail-tint: rgba(255, 141, 120, .16);
+  --code-str: #ffd699;
+  --focus: #ffffff;
+  --wash: rgba(255, 255, 255, .16);
+  --shadow: none; --shadow-pop: 0 0 0 1px var(--rule-2), 0 40px 80px -20px rgba(0, 0, 0, .8);
+  --scrim: rgba(0, 0, 0, .86);
+  --bw: 1px;
+  color-scheme: dark;
+}
+
+/* ---------- putty rooms: the same wall, a stronger ink ---------- */
+.sg[data-theme="contrast"] .room-putty {
+  --paper: #c4c3b6; --raised: #e7e5e4; --sunken: #b6b5a8;
+  --ink: #000000; --ink-2: #1a1917; --muted: #292823;
+  --rule: rgba(0, 0, 0, .55); --rule-2: rgba(0, 0, 0, .7);
+  --pass: #0d6531;             /* graphics, 4:1 */
+  --pass-ink: #04331a;
+  --pass-tint: rgba(13, 101, 49, .08);
+  --code-bg: #e7e5e4; --code-str: #4a2a08;
+  --focus: #000000; --wash: rgba(0, 0, 0, .08);
+  color-scheme: light;
+}
+/* Nav over a putty room (the fade strip is putty-coloured). */
+.sg[data-theme="contrast"] .nav[data-room="putty"] {
+  --paper: #c4c3b6; --ink: #000000; --ink-2: #1a1917; --muted: #292823;
+  --rule-2: rgba(0, 0, 0, .7); --wash: rgba(0, 0, 0, .08); --focus: #000000;
+}
+/* Charcoal plates on the putty wall keep the black tokens. */
+.sg[data-theme="contrast"] .room-putty :is(.pp, .pl-disc) {
+  --paper: #000000; --sunken: #000000; --ink: #ffffff; --ink-2: #ececec; --muted: #c2c2c2;
+  --rule: #6e6e6e; --rule-2: #8c8c8c;
+  --pass: #3ccb7f; --pass-ink: #6ee7a3; --pass-tint: rgba(60, 203, 127, .16);
+  --focus: #ffffff; --wash: rgba(255, 255, 255, .16);
+}
+
+/* ---------- focus: a 3px ring plus a halo that fills the offset gap ---------- */
+.sg[data-theme="contrast"] :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; box-shadow: 0 0 0 3px var(--paper); }
+
+/* ---------- status marks: palette only (inset rings, so nothing changes size) ---------- */
+.sg[data-theme="contrast"] .chk { box-shadow: inset 0 0 0 1px var(--pass); }
+.sg[data-theme="contrast"] .chk-fail { box-shadow: inset 0 0 0 1px var(--fail); }
+.sg[data-theme="contrast"] .chk-pend { box-shadow: inset 0 0 0 1px var(--pending); }
+.sg[data-theme="contrast"] .pend { border-color: var(--pending); }
+.sg[data-theme="contrast"] .dot { box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--pass); }
+.sg[data-theme="contrast"] :is(.ft-st, .mm-status) .dot { box-shadow: none; }
+
+/* ---------- opening presentation: the same sequence on black; the flood is a deeper green so the caption keeps 7:1 ---------- */
+.sg[data-theme="contrast"] .fx-boot-bg { background: #000000; }
+.sg[data-theme="contrast"] .fx-boot-flood { background: #0c5f2f; }
+.sg[data-theme="contrast"] .fx-boot-pairs i { border-top-color: rgba(255, 255, 255, .22); border-bottom-color: rgba(255, 255, 255, .22); }
+.sg[data-theme="contrast"] :is(.fx-boot-id, .fx-boot-build, .fx-boot-cap) { color: #ffffff; }
+.sg[data-theme="contrast"] .fx-boot-mark { background: #ffffff; color: #000000; }
+.sg[data-theme="contrast"] .fx-boot-cap-ok { color: #000000; }
+
+/* ---------- opening stage: black instead of charcoal, veil and hairlines stronger ---------- */
+.sg[data-theme="contrast"] .stage { background: radial-gradient(120% 90% at 50% 78%, #161616 0%, #000000 62%); }
+.sg[data-theme="contrast"] .stage-topo { stroke: rgba(255, 255, 255, .12); }
+.sg[data-theme="contrast"] .stage-pairs i { border-top-color: rgba(255, 255, 255, .22); border-bottom-color: rgba(255, 255, 255, .22); }
+.sg[data-theme="contrast"] .cp--stage .cp-box::after {
+  background:
+    linear-gradient(to top, #000000 0%, rgba(0, 0, 0, .7) 14%, rgba(0, 0, 0, 0) 40%),
+    linear-gradient(90deg, rgba(0, 0, 0, .6) 0%, rgba(0, 0, 0, 0) 28%, rgba(0, 0, 0, 0) 72%, rgba(0, 0, 0, .6) 100%);
+}
+
+/* ---------- chrome: nav fade, drafting guides ---------- */
+.sg[data-theme="contrast"] .nav::before { background: linear-gradient(#000000 0%, rgba(0, 0, 0, .86) 45%, rgba(0, 0, 0, 0) 100%); }
+.sg[data-theme="contrast"] .guides i { border-left-color: rgba(255, 255, 255, .16); border-right-color: rgba(255, 255, 255, .16); }
+
+/* ---------- cloud passages: the same sky, black where the room is dark ---------- */
+.sg[data-theme="contrast"] .clp[data-from="dark"] { --clp-from: #000000; }
+.sg[data-theme="contrast"] .clp[data-to="dark"] { --clp-to: #000000; }
+.sg[data-theme="contrast"] .clp-card { background: #000000; color: #ffffff; }
+.sg[data-theme="contrast"] .clp-card::before { background: rgba(255, 255, 255, .8); }
+.sg[data-theme="contrast"] .clp-card::after { background: #000000; }
+.sg[data-theme="contrast"] .clp-stat dt, .sg[data-theme="contrast"] .clp-stat dd, .sg[data-theme="contrast"] .clp-micro { color: #ffffff; }
+.sg[data-theme="contrast"] .clp-act { border-color: #ffffff; color: #ffffff; }
+.sg[data-theme="contrast"] .clp-card .clp-act:focus-visible { outline: 3px solid #ffffff; outline-offset: 3px; box-shadow: 0 0 0 3px #000000; }
+@media (hover: hover) and (pointer: fine) {
+  .sg[data-theme="contrast"] .clp-act:hover { background: #ffffff; color: #000000; }
+}
+
+/* ---------- interlude band ---------- */
+.sg[data-theme="contrast"] .fx-il { --il-line: rgba(255, 255, 255, .4); background: #000000; color: #ffffff; }
+.sg[data-theme="contrast"] .fx-il-row { color: #ffffff; }
+.sg[data-theme="contrast"] .fx-il-row.is-outline { color: transparent; -webkit-text-stroke-color: #ffffff; }
+.sg[data-theme="contrast"] .fx-il-cap-in { color: #c2c2c2; }
+
+/* ---------- process: annotations dim less (below 1024 only the highlighted part is named, as in dark) ---------- */
+@media (min-width: 1024px) {
+  .sg[data-theme="contrast"] .prc-note { opacity: .8; }
+}
+
+/* ---------- closing scene: a scrim between the landscape and the text ---------- */
+.sg[data-theme="contrast"] .ct::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(rgba(0, 0, 0, .55) 0%, rgba(0, 0, 0, .45) 45%, rgba(0, 0, 0, .32) 62%, rgba(0, 0, 0, 0) 78%);
+}
+.sg[data-theme="contrast"] .ct-geo { color: #ffffff; }
+.sg[data-theme="contrast"] .ct-go, .sg[data-theme="contrast"] .ct-copy { background: #000000; color: #ffffff; }
+.sg[data-theme="contrast"] .ct-copy[data-done] { color: var(--pass-ink); }
+.sg[data-theme="contrast"] :is(.ct-go, .ct-copy)::after { background: #ffffff; }
+.sg[data-theme="contrast"] :is(.ct-go, .ct-copy):not(:focus-visible) { outline: 1px solid #ffffff; outline-offset: -1px; }
+
+/* ---------- putty rooms: poster lines, pillar discs, project cards ---------- */
+.sg[data-theme="contrast"] .pl-disc { background: #000000; }
+.sg[data-theme="contrast"] .pl-code { opacity: .8; }
+.sg[data-theme="contrast"] .pp { --pp-line: color-mix(in srgb, var(--ink) 45%, transparent); --pp-grid: color-mix(in srgb, var(--ink) 6%, transparent); }
+.sg[data-theme="contrast"] .card:has(.card-link:focus-visible) { outline: 3px solid var(--focus); box-shadow: 0 0 0 3px var(--paper); }
+.sg[data-theme="contrast"] .card-link:focus-visible { outline: none; box-shadow: none; }
+
+/* ---------- focus rings that live inside their component ---------- */
+.sg[data-theme="contrast"] .def-btn:focus-visible { outline-offset: -3px; box-shadow: none; }
+.sg[data-theme="contrast"] .cp-root .cmd-in:focus-visible { outline: none; box-shadow: inset 0 -3px 0 var(--focus); }

@@ -5,8 +5,8 @@
    Loaded last: it re-maps sg.css tokens and component shapes.
    ===================================================================== */
 
-/* ---------- tokens (every theme except high contrast) ---------- */
-.sg:not([data-theme="contrast"]) {
+/* ---------- tokens (every theme; high contrast re-maps them in contrast.css) ---------- */
+.sg[data-theme] {
   --paper: #181818;            /* charcoal canvas */
   --raised: #181818;           /* no raised cards: surfaces stay flat */
   --sunken: #141414;
@@ -34,12 +34,16 @@
   --f-code: var(--font-plex-mono), ui-monospace, 'SF Mono', Menlo, monospace;
   --track: -0.03em;
   --gutter: clamp(20px, 4.4vw, 64px);
+  /* Content frame: .wrap is 1280px of content centred, never closer to the viewport edge than the gutter.
+     --edge is that frame's left (and right) inset. It holds percentages, so use it only where the
+     containing block is the full-width band (absolute scene furniture, full-bleed padding). */
+  --wrap: 1280px;
+  --edge: max(var(--gutter), calc((100% - var(--wrap)) / 2));
   font-family: var(--f-text);
   font-weight: 400;
   background: var(--paper);
 }
-.sg[data-theme="contrast"] { --rule-2: #000000; --wash: rgba(0, 0, 0, .06); }
-html:has(.sg:not([data-theme="contrast"])) { background: #181818; }
+html:has(.sg) { background: #181818; }
 
 /* ---------- shape: square corners everywhere, round only for status dots ---------- */
 .sg *, .sg *::before, .sg *::after { border-radius: 0 !important; }
@@ -110,8 +114,7 @@ html:has(.sg:not([data-theme="contrast"])) { background: #181818; }
 /* ---------- fixed navigation, no opaque band ---------- */
 .sg .nav { position: fixed; top: 0; left: 0; right: 0; z-index: 40; background: transparent; border-bottom: 0; pointer-events: none; }
 .sg .nav::before { content: ""; position: absolute; inset: 0 0 -32px; background: linear-gradient(#181818 0%, rgba(24, 24, 24, .86) 45%, rgba(24, 24, 24, 0) 100%); pointer-events: none; }
-.sg[data-theme="contrast"] .nav::before { background: linear-gradient(#ffffff 0%, rgba(255, 255, 255, .9) 55%, rgba(255, 255, 255, 0) 100%); }
-.sg .nav-in { position: relative; height: auto; min-height: 72px; padding-top: 16px; padding-bottom: 8px; align-items: flex-start; gap: 16px 20px; flex-wrap: wrap; pointer-events: none; max-width: none; padding-left: 32px; padding-right: 32px; }
+.sg .nav-in { position: relative; height: auto; min-height: 72px; padding-top: 16px; padding-bottom: 8px; align-items: flex-start; gap: 16px 20px; flex-wrap: wrap; pointer-events: none; }
 .sg .nav-in > * { pointer-events: auto; }
 .sg .logo-mark { background: var(--ink); color: var(--paper); font-family: var(--f-text); font-weight: 500; }
 .sg .logo-name { font-family: var(--f-text); font-stretch: normal; font-weight: 500; text-transform: uppercase; letter-spacing: var(--track); font-size: 14px; }
@@ -124,7 +127,7 @@ html:has(.sg:not([data-theme="contrast"])) { background: #181818; }
 .sg .seg { border-color: var(--rule-2); background: transparent; padding: 0; gap: 0; }
 .sg .seg button, .sg .seg a { height: 32px; min-width: 36px; font-family: var(--f-text); font-size: 12px; }
 @media (max-width: 1100px) { .sg .nav-links { display: none; } }
-@media (max-width: 767px) { .sg .nav-in { padding-left: 20px; padding-right: 20px; min-height: 64px; } }
+@media (max-width: 767px) { .sg .nav-in { min-height: 64px; } }
 /* Content under the fixed nav */
 .sg main { position: relative; z-index: 1; }
 
@@ -144,7 +147,12 @@ html:has(.sg:not([data-theme="contrast"])) { background: #181818; }
 /* ---------- drafting guides (fixed, faint, paired rules) ---------- */
 .sg .guides { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
 .sg .guides i { position: absolute; top: 0; bottom: 0; width: 9px; border-left: 1px solid rgba(255, 253, 224, .06); border-right: 1px solid rgba(255, 253, 224, .06); }
-.sg[data-theme="contrast"] .guides { display: none; }
+/* Outer pairs sit just outside the content frame (4px clear of text and card borders); the inner
+   pairs straddle the gutter between columns 4|5 and 8|9 of the 12-column grid. */
+.sg .guides .g-l { left: calc(var(--edge) - 13px); }
+.sg .guides .g-r { right: calc(var(--edge) - 13px); }
+.sg .guides .g-a { left: calc(var(--edge) + (100% - 2 * var(--edge)) / 3 - 6px); }
+.sg .guides .g-b { left: calc(var(--edge) + (100% - 2 * var(--edge)) * 2 / 3 - 3px); }
 
 /* ---------- scroll progress rail ---------- */
 .sg .rail { position: fixed; right: 0; top: 0; z-index: 45; width: 6px; height: 160px; background: var(--ink); pointer-events: none; will-change: transform; }

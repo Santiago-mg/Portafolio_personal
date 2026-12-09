@@ -78,10 +78,10 @@
    Mobile menu — same identity row as the nav, so nothing jumps on open
    ===================================================================== */
 .sg .mm-root { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; height: 100dvh; overflow-y: auto; overscroll-behavior: contain; background: var(--paper); color: var(--ink); }
-.sg .mm-head { display: flex; align-items: center; justify-content: space-between; flex: none; height: 72px; padding: 0 32px; border-bottom: 1px solid var(--rule); }
+.sg .mm-head { display: flex; align-items: center; justify-content: space-between; flex: none; height: 72px; padding: 0 var(--edge); border-bottom: 1px solid var(--rule); }
 .sg .mm-head .logo { min-height: 32px; }
 .sg .mm-head .b-icon { width: 32px; min-height: 32px; height: 32px; padding: 0; }
-.sg .mm-nav { flex: 1; padding: 24px 32px 0; }
+.sg .mm-nav { flex: 1; padding: 24px var(--edge) 0; }
 .sg .mm-links { display: flex; flex-direction: column; margin: 0; }
 .sg .mm-links li { border-bottom: 1px solid var(--rule); animation: sg-up 360ms var(--ease-out) both; }
 .sg .mm-links li:last-child { border-bottom: 0; }
@@ -90,17 +90,17 @@
 .sg .mm-link-t { font-size: clamp(32px, 9vw, 44px); }
 .sg .mm-ctl { display: flex; flex-direction: column; gap: 12px; margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--rule); }
 .sg .mm-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 32px; }
-.sg .mm-cta { display: flex; flex-direction: column; gap: 14px; padding: 24px 32px 16px; }
+.sg .mm-cta { display: flex; flex-direction: column; gap: 14px; padding: 24px var(--edge) 16px; }
 .sg .mm-hire { width: 100%; min-height: 48px; font-size: 13px; }
 .sg .mm-avail { margin-top: 0; font-size: 14px; line-height: 20px; }
-.sg .mm-status { padding: 12px 32px 18px; }
+.sg .mm-status { padding: 12px var(--edge) 18px; }
 .sg .mm-status p { display: flex; align-items: center; gap: 8px; font-size: 12px; line-height: 16px; color: var(--ink-2); }
 .sg .mm-status .dot { width: 7px; height: 7px; box-shadow: none; }
 @media (max-width: 767px) {
-  .sg .mm-head { height: 64px; padding: 0 20px; }
-  .sg .mm-nav { padding: 20px 20px 0; }
-  .sg .mm-cta { padding: 24px 20px 16px; }
-  .sg .mm-status { padding: 12px 20px 18px; }
+  .sg .mm-head { height: 64px; }
+  .sg .mm-nav { padding-top: 20px; }
+  .sg .mm-cta { padding-top: 24px; }
+  .sg .mm-status { padding-top: 12px; }
 }
 
 /* =====================================================================
@@ -193,7 +193,6 @@
   .sg .card:not(.card-static):hover .shot { transform: translateY(-4px); }
 }
 .sg .card:has(.card-link:focus-visible) { outline: 1px solid var(--focus); outline-offset: 3px; }
-.sg[data-theme="contrast"] .card:has(.card-link:focus-visible) { outline: 3px solid #000000; }
 .sg .card-static { cursor: default; }
 .sg .card.card-static:hover .shot { transform: none; }
 @media (max-width: 767px) { .sg .card-body { padding: 16px 4px 2px; } }
@@ -226,14 +225,12 @@
   background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, repeat, repeat;
 }
 .sg .pp-dark { --pp-bg: var(--sunken); }
-.sg[data-theme="contrast"] .pp { --pp-line: var(--ink); --pp-grid: color-mix(in srgb, var(--ink) 12%, transparent); }
 .sg .pp .label { color: var(--pp-mute); }
 .sg .pp-top { position: relative; z-index: 1; display: flex; justify-content: space-between; gap: 16px; }
 .sg .pp .pp-fig { flex: none; white-space: nowrap; color: var(--pp-ink); }
 .sg .pp-kind { min-width: 0; overflow: hidden; text-align: right; text-overflow: ellipsis; white-space: nowrap; }
 .sg .pp-name { position: relative; z-index: 1; margin-top: auto; font-size: clamp(26px, calc(128cqw / var(--n, 10)), 92px); color: var(--pp-ink); white-space: nowrap; }
 .sg .pp-num { position: absolute; right: 14px; bottom: -.14em; z-index: 0; font-size: clamp(120px, 42cqw, 300px); line-height: .8; color: transparent; -webkit-text-stroke: 1px var(--pp-line); user-select: none; pointer-events: none; }
-.sg[data-theme="contrast"] .pp-num { opacity: .28; }
 .sg .pp-checks { position: relative; z-index: 1; padding-top: 12px; border-top: 1px dashed var(--pp-line); }
 
 /* Reduced motion: no press-scale, arrow nudge or lift; the fades stay. */

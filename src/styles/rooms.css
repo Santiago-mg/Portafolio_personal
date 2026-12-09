@@ -4,7 +4,7 @@
 
 /* ---------- putty room: a token remap, hard-cut against the dark rooms ---------- */
 .sg .room { position: relative; }
-.sg:not([data-theme="contrast"]) .room-putty {
+.sg .room-putty {
   --paper: #c4c3b6; --raised: #e7e5e4; --sunken: #b6b5a8;
   --ink: #000000; --ink-2: #2b2a27; --muted: #4a4946;
   --rule: rgba(0, 0, 0, .14); --rule-2: rgba(0, 0, 0, .3);
@@ -14,10 +14,9 @@
   color-scheme: light;
 }
 .sg .room-putty { background: #c4c3b6; color: #000; }
-.sg[data-theme="contrast"] .room-putty { background: #fff; color: #000; }
 
 /* Projects stay charcoal plates on the putty wall, like framed works: dark tokens inside. */
-.sg:not([data-theme="contrast"]) .room-putty :is(.pp, .pl-disc) {
+.sg .room-putty :is(.pp, .pl-disc) {
   --paper: #181818; --sunken: #141414; --ink: #fffde0; --ink-2: #d6d4bd; --muted: #8f8e85;
   --rule: #2f2f2c; --rule-2: #3d3d39;
   --pass: #3ccb7f; --pass-ink: #5bd995; --pass-tint: rgba(60, 203, 127, .12);
@@ -81,18 +80,16 @@
 /* ---------- chrome over putty: nav fade, tabs, rail ---------- */
 .sg .nav::after { content: ""; position: absolute; inset: 0 0 -32px; background: linear-gradient(#c4c3b6 0%, rgba(196, 195, 182, .88) 45%, rgba(196, 195, 182, 0) 100%); opacity: 0; transition: opacity 200ms ease-in-out; pointer-events: none; }
 .sg .nav[data-room="putty"]::after { opacity: 1; }
-.sg[data-theme="contrast"] .nav::after { display: none; }
 .sg .nav-in { z-index: 1; }
-.sg:not([data-theme="contrast"]) .nav[data-room="putty"] {
+.sg .nav[data-room="putty"] {
   --paper: #c4c3b6; --ink: #000000; --ink-2: #2b2a27; --muted: #4a4946;
   --rule-2: rgba(0, 0, 0, .3); --wash: rgba(0, 0, 0, .06); --focus: #000000;
 }
 .sg .nav :is(.logo-mark, .nav-links a, .seg, .hc-tog, .b) { transition: background-color 200ms ease-in-out, color 200ms ease-in-out, border-color 200ms ease-in-out, opacity 200ms ease-in-out; }
 .sg .nav .seg button[aria-pressed="true"], .sg .nav .hc-tog[aria-pressed="true"] { transition: background-color 200ms ease-in-out, color 200ms ease-in-out; }
 .sg .rail { transition: background-color 200ms ease-in-out; }
-.sg:not([data-theme="contrast"]) .rail[data-room="putty"] { background: #000; }
+.sg .rail[data-room="putty"] { background: #000; }
 
 @media (prefers-reduced-motion: reduce) {
   .sg .nav::after, .sg .nav :is(.logo-mark, .nav-links a, .seg, .hc-tog, .b), .sg .rail { transition: none; }
 }
-.sg[data-theme="contrast"] .ft-mark { display: none; }

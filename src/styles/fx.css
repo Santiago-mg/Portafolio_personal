@@ -71,6 +71,8 @@
 .sg .fx-il-posters { position: absolute; inset: 0; z-index: 1; }
 .sg .fx-il-cap { position: absolute; left: 0; right: 0; bottom: clamp(24px, 4vh, 40px); z-index: 3; pointer-events: none; }
 .sg .fx-il-cap-in { display: flex; justify-content: space-between; gap: 16px; font-family: var(--f-text); font-size: 12px; line-height: 14px; font-weight: 500; letter-spacing: 0; text-transform: uppercase; color: #8f8e85; font-variant-numeric: tabular-nums; }
+/* The scene after the band doesn't repeat its paired hairlines: the band's own bottom pair is the seam. */
+.sg .fx-il + .sec { border-top: 0; background-image: none; }
 @media (max-width: 767px) {
   .sg .fx-il { height: 80vh; height: 80svh; min-height: 460px; }
   .sg .fx-il-rows { padding: 32px 0 76px; }
@@ -96,8 +98,8 @@
 
 /* No WebGL / no JS: the same posters as a scrollable row of links. */
 .sg .fx-reel-strip {
-  display: flex; align-items: center; gap: 16px; height: var(--fx-reel-h); margin: 0; padding: 0 var(--gutter);
-  list-style: none; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding: 0 var(--gutter);
+  display: flex; align-items: center; gap: 16px; height: var(--fx-reel-h); margin: 0; padding: 0 var(--edge);
+  list-style: none; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding: 0 var(--edge);
 }
 .sg .fx-reel-item { flex: none; height: min(72%, 420px); aspect-ratio: 4 / 3; scroll-snap-align: start; }
 .sg .fx-reel-card { display: block; width: 100%; height: 100%; color: inherit; text-decoration: none; transition: transform 240ms var(--ease-out); }

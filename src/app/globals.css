@@ -14,7 +14,6 @@ html { scroll-behavior: smooth; }
 
 /* ---------- stage: the portrait as the opening scene (Atlas "material encounter") ---------- */
 .sg .stage { position: relative; height: 100svh; min-height: 600px; max-height: 1120px; overflow: hidden; isolation: isolate; background: radial-gradient(120% 90% at 50% 78%, #24241f 0%, #181818 62%); }
-.sg[data-theme="contrast"] .stage { background: #ffffff; }
 .sg .stage-topo { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; fill: none; stroke: rgba(255, 253, 224, .045); stroke-width: 1; }
 .sg .stage-pairs i { position: absolute; left: 0; right: 0; z-index: 0; height: 9px; border-top: 1px solid rgba(255, 253, 224, .08); border-bottom: 1px solid rgba(255, 253, 224, .08); }
 .sg .stage-pairs i:first-child { top: 27%; }
@@ -22,23 +21,22 @@ html { scroll-behavior: smooth; }
 .sg .cp--stage { position: absolute; inset: 64px 0 0; z-index: 1; }
 .sg .cp--stage .cp-box { position: absolute; inset: 0; aspect-ratio: auto; border: 0; background: transparent; transform-origin: 50% 100%; transition: transform 1600ms var(--ease-out); }
 .sg .cp--stage .cp-box img { filter: grayscale(1) sepia(.14) brightness(.84) contrast(1.06); }
-.sg[data-theme="contrast"] .cp--stage .cp-box img { filter: none; }
 /* Veil lives inside the photo box, so the caption and the headline stay fully legible. */
 .sg .cp--stage .cp-box::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(to top, #181818 0%, rgba(24, 24, 24, .7) 14%, rgba(24, 24, 24, 0) 40%), linear-gradient(90deg, rgba(24, 24, 24, .6) 0%, rgba(24, 24, 24, 0) 28%, rgba(24, 24, 24, 0) 72%, rgba(24, 24, 24, .6) 100%); }
-.sg[data-theme="contrast"] .cp--stage .cp-box::after { display: none; }
-.sg .stage-h { position: absolute; inset: 0; z-index: 3; margin: 0; pointer-events: none; color: var(--ink); font-size: clamp(42px, 6.4vw, 100px); }
+/* The headline sits on the content frame; the 88px cap keeps it clear of the portrait on wide screens. */
+.sg .stage-h { position: absolute; inset: 0; z-index: 3; margin: 0; pointer-events: none; color: var(--ink); font-size: clamp(42px, 6.4vw, 88px); }
 .sg .stage-h-a, .sg .stage-h-b { position: absolute; display: flex; flex-direction: column; }
-.sg .stage-h-a { left: var(--gutter); top: 31%; }
-.sg .stage-h-b { right: var(--gutter); top: 60%; align-items: flex-end; text-align: right; }
+.sg .stage-h-a { left: var(--edge); top: 31%; }
+.sg .stage-h-b { right: var(--edge); top: 60%; align-items: flex-end; text-align: right; }
 .sg .stage-h-a > span, .sg .stage-h-b > span { display: block; transition: transform 1000ms var(--ease-out), opacity 700ms var(--ease-out); }
 .sg .stage-h-a > span:nth-child(2) { transition-delay: 70ms; }
 .sg .stage-h-b > span:nth-child(1) { transition-delay: 220ms; }
 .sg .stage-h-b > span:nth-child(2) { transition-delay: 290ms; }
-.sg .stage-tag { position: absolute; left: var(--gutter); top: calc(31% - 40px); z-index: 3; display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0; padding: 0; list-style: none; pointer-events: none; }
+.sg .stage-tag { position: absolute; left: var(--edge); max-width: calc(100% - 2 * var(--edge)); top: calc(31% - 40px); z-index: 3; display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0; padding: 0; list-style: none; pointer-events: none; }
 .sg .stage-tag .label { color: var(--ink-2); }
-.sg .cp--stage .cp-cap { position: absolute; left: var(--gutter); bottom: 28px; z-index: 4; max-width: min(340px, 42%); flex-direction: column; align-items: flex-start; gap: 10px; }
+.sg .cp--stage .cp-cap { position: absolute; left: var(--edge); bottom: 28px; z-index: 4; max-width: min(340px, 42%); flex-direction: column; align-items: flex-start; gap: 10px; }
 .sg .cp--stage .cp-cap .meta { color: var(--ink-2); }
-.sg .stage-cue { position: absolute; right: var(--gutter); bottom: 28px; z-index: 4; display: inline-flex; align-items: center; gap: 10px; min-height: 28px; padding: 0 9px; background: var(--wash); color: var(--ink); font-size: 12px; font-weight: 500; letter-spacing: var(--track); text-transform: uppercase; text-decoration: none; }
+.sg .stage-cue { position: absolute; right: var(--edge); bottom: 28px; z-index: 4; display: inline-flex; align-items: center; gap: 10px; min-height: 28px; padding: 0 9px; background: var(--wash); color: var(--ink); font-size: 12px; font-weight: 500; letter-spacing: var(--track); text-transform: uppercase; text-decoration: none; }
 .sg .stage-arrow { display: inline-block; animation: sg-nudge 1600ms var(--ease-io) infinite; }
 @keyframes sg-nudge { 0%, 100% { transform: none; } 50% { transform: translateY(3px); } }
 /* Entrance: while the preloader covers the page the portrait waits a touch larger and the
@@ -52,7 +50,7 @@ html { scroll-behavior: smooth; }
   .sg .stage-h-a { top: 17%; }
   .sg .stage-h-b { top: auto; bottom: 17%; }
   .sg .stage-tag { top: calc(17% - 54px); }
-  .sg .cp--stage .cp-cap { max-width: calc(100% - 2 * var(--gutter)); bottom: 18px; }
+  .sg .cp--stage .cp-cap { max-width: calc(100% - 2 * var(--edge)); bottom: 18px; }
   .sg .stage-cue { display: none; }
   .sg .stage-pairs i:first-child { top: 15%; }
 }

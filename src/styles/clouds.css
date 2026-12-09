@@ -163,26 +163,6 @@
   .sg .clp-card { aspect-ratio: 5 / 4; padding: 28px 24px 24px; }
 }
 
-/* ---------- high contrast: no clouds, a plain divider band ---------- */
-.sg[data-theme="contrast"] .clp {
-  height: 48px; background: #ffffff;
-  border-top: 1px solid #000000; border-bottom: 1px solid #000000;
-  box-shadow: inset 0 8px 0 -7px #000000, inset 0 -8px 0 -7px #000000;
-}
-.sg[data-theme="contrast"] .clp[data-card-passage] { height: auto; padding: 72px var(--gutter); }
-.sg[data-theme="contrast"] .clp-ground, .sg[data-theme="contrast"] .clp-sky, .sg[data-theme="contrast"] .clp-veil { display: none; }
-.sg[data-theme="contrast"] .clp-card-a { position: relative; left: auto; top: auto; translate: none; transform: none; margin: 0 auto; }
-.sg[data-theme="contrast"] .clp-card { background: #000000; color: #ffffff; }
-.sg[data-theme="contrast"] .clp-card::before { background: #ffffff; }
-.sg[data-theme="contrast"] .clp-card::after { background: #000000; }
-.sg[data-theme="contrast"] .clp-stat dt, .sg[data-theme="contrast"] .clp-stat dd, .sg[data-theme="contrast"] .clp-micro { color: #ffffff; }
-.sg[data-theme="contrast"] .clp-act { border-color: #ffffff; color: #ffffff; }
-.sg[data-theme="contrast"] .clp-card .clp-act:focus-visible { outline: 3px solid #ffffff; outline-offset: 2px; box-shadow: none; }
-@media (hover: hover) and (pointer: fine) {
-  .sg[data-theme="contrast"] .clp-act:hover { background: #ffffff; color: #000000; }
-}
-.sg[data-theme="contrast"] .clp[data-to="dusk"] + .ct { border-top-color: #000000; }
-
 /* ---------- reduced motion: the resting composition, still ---------- */
 @media (prefers-reduced-motion: reduce) {
   .sg .clp-d, .sg .clp[data-near] .clp-d { animation: none; }

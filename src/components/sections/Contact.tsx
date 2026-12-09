@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useSite, type Lang } from '@/components/site/SiteProvider';
 import RevealText from '@/components/fx/RevealText';
 import DrawStroke from '@/components/fx/DrawStroke';
@@ -44,6 +44,7 @@ const RIDGE_TONES: [string, string, string][] = [
   ['#323d3a', '#262e2c', '#1d2322'],
 ];
 const CONTOUR_ALPHA = [0.09, 0.07, 0.06, 0.05];
+const PAPER: CSSProperties = { stopColor: 'var(--paper)' };
 
 /** The painting, as a drawing: decorative, static, rendered once. */
 function Landscape() {
@@ -62,10 +63,11 @@ function Landscape() {
             <stop offset="1" stopColor={RIDGE_TONES[i][2]} />
           </linearGradient>
         ))}
+        {/* the landscape melts into the footer: the stop colour is the page paper (CSS vars don't resolve in presentation attributes) */}
         <linearGradient id="ct-fade" x1="0" y1={HORIZON - 10} x2="0" y2={LH} gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="#181818" stopOpacity="0" />
-          <stop offset=".6" stopColor="#181818" stopOpacity=".6" />
-          <stop offset="1" stopColor="#181818" />
+          <stop offset="0" style={PAPER} stopOpacity="0" />
+          <stop offset=".6" style={PAPER} stopOpacity=".6" />
+          <stop offset="1" style={PAPER} />
         </linearGradient>
         <pattern id="ct-weave" width="4" height="4" patternUnits="userSpaceOnUse">
           <path d="M0 .5h2M2.5 2v2" stroke="#fffde0" strokeWidth="1" />

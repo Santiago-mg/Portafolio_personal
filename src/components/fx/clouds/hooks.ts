@@ -10,19 +10,19 @@ const BOOT_FALLBACK_MS = 4000; // paint anyway if the opening presentation never
 
 /**
  * The shared cloud textures (blob URLs), or `null` until they are painted. Painting starts
- * once `enabled` is true; the server and the hydration pass always see `null`.
+ * once the opening presentation is done; the server and the hydration pass always see `null`.
  */
-export function useCloudTextures(enabled: boolean, booted: boolean): CloudTextures | null {
+export function useCloudTextures(booted: boolean): CloudTextures | null {
   const tex = useSyncExternalStore(subscribeClouds, getClouds, getServerClouds);
   useEffect(() => {
-    if (!enabled || tex) return;
+    if (tex) return;
     if (booted) {
       requestClouds();
       return;
     }
     const t = window.setTimeout(requestClouds, BOOT_FALLBACK_MS);
     return () => window.clearTimeout(t);
-  }, [enabled, booted, tex]);
+  }, [booted, tex]);
   return tex;
 }
 
@@ -39,7 +39,7 @@ export function useReducedMotion(): boolean {
   return useSyncExternalStore(subscribeRM, getRM, getServerRM);
 }
 
-/** Scroll choreography for a passage while `enabled` (not in high contrast, not with reduced motion). */
+/** Scroll choreography for a passage while `enabled` (off with reduced motion). */
 export function usePassageMotion(ref: RefObject<HTMLElement | null>, variant: Variant, enabled: boolean): void {
   useEffect(() => {
     const el = ref.current;

@@ -27,8 +27,8 @@
 
 /* Corner identity, like the reference's top-left name. */
 .sg .fx-boot-id, .sg .fx-boot-build { position: absolute; top: 24px; font: 500 12px/1 var(--f-text); text-transform: uppercase; letter-spacing: -.03em; color: #fffde0; transition: opacity 200ms ease; }
-.sg .fx-boot-id { left: 32px; }
-.sg .fx-boot-build { right: 32px; color: rgba(255, 253, 224, .62); }
+.sg .fx-boot-id { left: var(--edge); }
+.sg .fx-boot-build { right: var(--edge); color: rgba(255, 253, 224, .62); }
 .sg .fx-boot[data-phase="burst"] .fx-boot-id, .sg .fx-boot[data-phase="burst"] .fx-boot-build { opacity: 0; }
 
 /* The mark: rises from the bottom and grows, then bursts. */
@@ -71,6 +71,4 @@
 @media (max-width: 767px) {
   .sg .fx-boot-mark { width: 72px; height: 72px; margin: -36px 0 0 -36px; font-size: 26px; }
   .sg .fx-boot-cap { top: calc(50% + 58px); }
-  .sg .fx-boot-id { left: 20px; }
-  .sg .fx-boot-build { right: 20px; }
 }

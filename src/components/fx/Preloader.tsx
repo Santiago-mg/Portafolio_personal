@@ -28,27 +28,36 @@ const MIN_LOG_MS = 380; // if hydration ate the budget below this, skip straight
 const WIPE_MS = 900; // burst; must match --fx-burst in intro.css
 const FAILSAFE_MS = 3000; // the static cover removes itself if React never arrives
 
-// Rays of the burst: angle (deg), length (vmax), thickness, colour, delay (ms), travel.
+// Rays of the burst: angle (deg), length (vmax), thickness, colour slot, delay (ms), travel.
 const RAYS = Array.from({ length: 20 }, (_, i) => {
   const a = i * 18 + (i % 3) * 5 - 6;
-  const palette = ['#fffde0', '#3ccb7f', '#181818', '#fffde0', '#d6f5e3'];
   return {
     a,
     l: 26 + ((i * 37) % 30),
     w: `${1.1 + ((i * 53) % 9) * 0.42}vmin`,
-    c: palette[i % palette.length],
+    c: i % 5,
     d: (i * 29) % 110,
     far: `${38 + ((i * 41) % 26)}vmax`,
   };
 });
+// Ray colours by slot: cream, green, charcoal, cream, mint (white, green, black, white, mint in high contrast).
+const RAY_COLORS = {
+  default: ['#fffde0', '#3ccb7f', '#181818', '#fffde0', '#d6f5e3'],
+  contrast: ['#ffffff', '#3ccb7f', '#000000', '#ffffff', '#d6f5e3'],
+};
 
 const GATE_CSS =
   '@media (prefers-reduced-motion:no-preference){' +
   `.sg::before{content:"";position:fixed;inset:0;z-index:1000;background:#181818;animation:sg-boot-failsafe 240ms linear ${FAILSAFE_MS}ms forwards}}` +
   '@keyframes sg-boot-failsafe{to{opacity:0;visibility:hidden}}';
 
+// High contrast is stored client-side only: until React applies it, a constructed sheet paints the
+// pre-hydration page black (the cover below turns black too). Both are CSSOM-only: hydration sees no change.
 const GATE_JS =
   `(function(){var s=document.getElementById("${GATE_ID}");try{if(!s||!s.sheet)return;` +
+  `try{if(localStorage.getItem("sg-theme")==="contrast"){s.sheet.cssRules[0].cssRules[0].style.background="#000";` +
+  `if(document.adoptedStyleSheets){var c=new CSSStyleSheet();c.replaceSync("html:has(.sg){background:#000}.sg[data-theme=light]{--paper:#000;--raised:#000;--sunken:#000;--ink:#fff;--ink-2:#ececec;--muted:#c2c2c2;--rule:#6e6e6e;--rule-2:#8c8c8c}");` +
+  `document.adoptedStyleSheets=document.adoptedStyleSheets.concat(c)}}}catch(e){}` +
   `if(window.matchMedia("(prefers-reduced-motion: reduce)").matches||sessionStorage.getItem("${KEY}")){s.sheet.disabled=true;return}` +
   `sessionStorage.setItem("${KEY}",String(Date.now()))}catch(e){try{s.sheet.disabled=true}catch(_){}}})();`;
 
@@ -121,6 +130,8 @@ export default function Preloader() {
 }
 
 function Cover({ onWipe, onDone }: { onWipe: () => void; onDone: () => void }) {
+  const { theme } = useSite();
+  const colors = RAY_COLORS[theme === 'contrast' ? 'contrast' : 'default'];
   const [phase, setPhase] = useState<'log' | 'wipe'>('log');
 
   useLayoutEffect(() => {
@@ -167,7 +178,7 @@ function Cover({ onWipe, onDone }: { onWipe: () => void; onDone: () => void }) {
           <span
             key={i}
             className="fx-ray"
-            style={{ '--a': `${r.a}deg`, '--l': r.l, '--w': r.w, '--c': r.c, '--d': `${r.d}ms`, '--far': r.far } as CSSProperties}
+            style={{ '--a': `${r.a}deg`, '--l': r.l, '--w': r.w, '--c': colors[r.c], '--d': `${r.d}ms`, '--far': r.far } as CSSProperties}
           />
         ))}
       </div>

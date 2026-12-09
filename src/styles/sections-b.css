@@ -65,7 +65,7 @@
 .sg .def:last-child { border-bottom: 0; }
 .sg .def-btn { padding: 16px 12px; transition: none; }
 @media (hover: hover) and (pointer: fine) { .sg .def-btn:hover { background: var(--wash); } }
-.sg:not([data-theme="contrast"]) .def-btn:focus-visible { outline-offset: -1px; }
+.sg .def-btn:focus-visible { outline-offset: -1px; }
 .sg .def-id { font-size: 13px; font-weight: 500; letter-spacing: 0; color: var(--ink); }
 .sg .def-sym { font-size: 15px; line-height: 21px; }
 .sg .def-fix { font-size: 14px; line-height: 20px; }

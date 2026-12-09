@@ -2,6 +2,7 @@
 
 import Image from 'next/image';
 import { useEffect, useRef, useState } from 'react';
+import { useSite } from '@/components/site/SiteProvider';
 
 /**
  * CodePortrait — the photo, and under the cursor the same face "compiled" into code.
@@ -39,10 +40,18 @@ type Props = {
 
 type Rect = { x: number; y: number; w: number; h: number };
 
+/* Code layer colours: charcoal-green backing and two greens by default; black and a brighter pair in high contrast. */
+const INK = {
+  default: { back: '#0D0F0E', glow: '220,255,232', code: '74,222,140' },
+  contrast: { back: '#000000', glow: '255,255,255', code: '110,231,163' },
+};
+
 export default function CodePortrait({
   src, alt, hint, hintTouch, toggleOn, toggleOff,
   fit = 'cover', pos = [0.5, 0.3], cutout = false, className, sizes = '(max-width: 1023px) 100vw, 40vw',
 }: Props) {
+  const { theme } = useSite();
+  const contrast = theme === 'contrast';
   const boxRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [full, setFull] = useState(false);
@@ -64,6 +73,7 @@ export default function CodePortrait({
     const mask = document.createElement('canvas');
     const mctx = mask.getContext('2d')!;
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const ink = INK[contrast ? 'contrast' : 'default'];
     const img = new window.Image();
     let w = 0, h = 0, dpr = 1, raf = 0, idle = 0, radius = 60;
     let rect: Rect = { x: 0, y: 0, w: 0, h: 0 };
@@ -111,7 +121,7 @@ export default function CodePortrait({
       const span = Math.max(0.05, hi - lo);
       const c = code.getContext('2d')!;
       c.clearRect(0, 0, code.width, code.height);
-      c.fillStyle = '#0D0F0E';
+      c.fillStyle = ink.back;
       if (cutout) {
         // Dark backing only inside the silhouette.
         c.drawImage(img, rect.x * dpr, rect.y * dpr, rect.w * dpr, rect.h * dpr);
@@ -131,7 +141,7 @@ export default function CodePortrait({
           const v = Math.min(1, Math.max(0, (lums[j] - lo) / span));
           // A steeper curve on the cutout: hair and shirt recede, the face carries the light.
           const a = (cutout ? 0.05 + Math.pow(v, 1.8) * 0.95 : 0.07 + Math.pow(v, 1.15) * 0.93) * (cutout ? alpha[j] : 1);
-          c.fillStyle = v > 0.9 ? `rgba(220,255,232,${a})` : `rgba(74,222,140,${a})`;
+          c.fillStyle = `rgba(${v > 0.9 ? ink.glow : ink.code},${a})`;
           c.fillText(CODE[k++ % CODE.length], (x0 + q * cell) * dpr, (y0 + r * cell * 1.25) * dpr);
         }
       }
@@ -266,7 +276,7 @@ export default function CodePortrait({
       box.removeEventListener('pointerdown', onDown);
       window.removeEventListener('pointerup', onUp);
     };
-  }, [src, fit, px, py, cutout]);
+  }, [src, fit, px, py, cutout, contrast]);
 
   return (
     <figure className={`cp${className ? ` ${className}` : ''}`}>

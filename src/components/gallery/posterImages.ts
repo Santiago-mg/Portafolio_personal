@@ -2,11 +2,17 @@ import { PROJECTS, type Project } from '@/content/projects';
 
 /*
  * Canvas versions of the Atlas "technical drawing" ProjectPoster (charcoal ground, cream
- * hairlines, faint blueprint grid, green check badges), for the WebGL galleries. Rendered once per format after the real fonts are loaded, encoded off the
- * main thread (toBlob) and cached for the session as object URLs.
+ * hairlines, faint blueprint grid, green check badges), for the WebGL galleries. Rendered once
+ * per format and palette after the real fonts are loaded, encoded off the main thread (toBlob)
+ * and cached for the session as object URLs. The high-contrast palette is the same drawing on
+ * black with white ink, brighter secondary text and stronger hairlines.
  */
 
 export type PosterFormat = 'portrait' | 'landscape';
+export type PosterPalette = 'default' | 'contrast';
+
+/** The palette the posters use under a site theme ('light' and 'dark' share the default). */
+export const paletteFor = (theme: string): PosterPalette => (theme === 'contrast' ? 'contrast' : 'default');
 
 export const POSTER_SIZE: Record<PosterFormat, { width: number; height: number }> = {
   portrait: { width: 800, height: 1000 }, // Interlude · FlyingPosters
@@ -20,17 +26,30 @@ export const POSTER_RADIUS = 0;
 /* CSS px width each format is designed for (keeps labels/badges in ProjectPoster proportions). */
 const DESIGN_WIDTH: Record<PosterFormat, number> = { portrait: 330, landscape: 440 };
 
-const C = {
-  bg: '#181818', // charcoal canvas
-  grid: 'rgba(255,253,224,0.06)', // blueprint grid
-  line: 'rgba(255,253,224,0.15)', // hairlines and the outlined numeral
-  ink: '#fffde0', // warm cream
-  mute: '#8f8e85',
-  chkBg: '#1c2d24', // --pass-tint (green at .12) flattened over the charcoal
-  chkInk: '#5bd995',
-  dot: '#3ccb7f',
-};
+type Palette = { bg: string; grid: string; line: string; ink: string; mute: string; chkBg: string; chkInk: string; dot: string };
 
+const PALETTES: Record<PosterPalette, Palette> = {
+  default: {
+    bg: '#181818', // charcoal canvas
+    grid: 'rgba(255,253,224,0.06)', // blueprint grid
+    line: 'rgba(255,253,224,0.15)', // hairlines and the outlined numeral
+    ink: '#fffde0', // warm cream
+    mute: '#8f8e85',
+    chkBg: '#1c2d24', // --pass-tint (green at .12) flattened over the charcoal
+    chkInk: '#5bd995',
+    dot: '#3ccb7f',
+  },
+  contrast: {
+    bg: '#000000',
+    grid: 'rgba(255,255,255,0.1)',
+    line: 'rgba(255,255,255,0.5)', // frame, rule and numeral clear the 3:1 line minimum
+    ink: '#ffffff',
+    mute: '#c2c2c2', // 11.8:1 on black
+    chkBg: '#0a2014', // --pass-tint (green at .16) flattened over black
+    chkInk: '#6ee7a3',
+    dot: '#3ccb7f',
+  },
+};
 /* Display recipe (Atlas): Inter 500, uppercase, -0.03em, line-height .906. */
 const TRACK = -0.03;
 const LINE = 0.906;
@@ -41,15 +60,16 @@ const BASELINE = (LINE - ASCENT - DESCENT) / 2 + ASCENT;
 
 type Fonts = { disp: string; text: string };
 
-const cache = new Map<PosterFormat, Promise<string[]>>();
+const cache = new Map<string, Promise<string[]>>();
 
-/** One poster per project (PROJECTS order), as image URLs. Cached per format. */
-export function projectPosters(format: PosterFormat): Promise<string[]> {
-  let job = cache.get(format);
+/** One poster per project (PROJECTS order), as image URLs. Cached per format and palette. */
+export function projectPosters(format: PosterFormat, palette: PosterPalette = 'default'): Promise<string[]> {
+  const key = `${format}|${palette}`;
+  let job = cache.get(key);
   if (!job) {
-    job = render(format);
-    cache.set(format, job);
-    job.catch(() => cache.delete(format));
+    job = render(format, palette);
+    cache.set(key, job);
+    job.catch(() => cache.delete(key));
   }
   return job;
 }
@@ -122,7 +142,7 @@ function fitName(ctx: CanvasRenderingContext2D, name: string, fonts: Fonts, maxW
   return two > one * 1.25 ? { size: two, lines: best } : { size: one, lines: [name] };
 }
 
-function drawPoster(ctx: CanvasRenderingContext2D, format: PosterFormat, p: Project, index: number, fonts: Fonts) {
+function drawPoster(ctx: CanvasRenderingContext2D, format: PosterFormat, C: Palette, p: Project, index: number, fonts: Fonts) {
   const { width: W, height: H } = POSTER_SIZE[format];
   const s = W / DESIGN_WIDTH[format]; // CSS px → canvas px
   const padX = 18 * s;
@@ -282,7 +302,7 @@ function encode(canvas: HTMLCanvasElement): Promise<string> {
 
 const yieldToMain = () => new Promise<void>((r) => window.setTimeout(r, 0));
 
-async function render(format: PosterFormat): Promise<string[]> {
+async function render(format: PosterFormat, palette: PosterPalette): Promise<string[]> {
   const fonts = await loadFonts();
   const { width, height } = POSTER_SIZE[format];
   const canvas = document.createElement('canvas');
@@ -292,7 +312,7 @@ async function render(format: PosterFormat): Promise<string[]> {
   if (!ctx) throw new Error('2D canvas unavailable');
   const urls: string[] = [];
   for (let i = 0; i < PROJECTS.length; i++) {
-    drawPoster(ctx, format, PROJECTS[i], i + 1, fonts);
+    drawPoster(ctx, format, PALETTES[palette], PROJECTS[i], i + 1, fonts);
     urls.push(await encode(canvas));
     await yieldToMain(); // one poster per task: no long main-thread blocks
   }

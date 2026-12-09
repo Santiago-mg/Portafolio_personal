@@ -78,12 +78,11 @@ function ArrowDown() {
  * until then a soft CSS composition holds their place, then they crossfade in.
  */
 export default function CloudPassage({ from, to, variant = 'part', card, id }: CloudPassageProps) {
-  const { theme, lang, booted } = useSite();
-  const contrast = theme === 'contrast';
+  const { lang, booted } = useSite();
   const reduced = useReducedMotion();
-  const tex = useCloudTextures(!contrast, booted);
+  const tex = useCloudTextures(booted);
   const ref = useRef<HTMLElement>(null);
-  usePassageMotion(ref, variant, !contrast && !reduced);
+  usePassageMotion(ref, variant, !reduced);
 
   const uid = useId();
   const r = rng(hash(`${uid}|${from}|${to}|${variant}`));

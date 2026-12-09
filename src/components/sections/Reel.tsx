@@ -5,7 +5,7 @@ import { useSite } from '@/components/site/SiteProvider';
 import SectionHead from '@/components/sections/SectionHead';
 import ProjectPoster from '@/components/ProjectPoster';
 import CircularGallery, { type GalleryItem } from '@/components/gallery/CircularGallery';
-import { POSTER_RADIUS, POSTER_SIZE, projectPosters } from '@/components/gallery/posterImages';
+import { POSTER_RADIUS, POSTER_SIZE, paletteFor, projectPosters } from '@/components/gallery/posterImages';
 import { useThemeTokens, useWebGL2 } from '@/components/gallery/hooks';
 import { PROJECTS } from '@/content/projects';
 
@@ -45,7 +45,8 @@ const LockIcon = () => (
  * posters are a plain, keyboard-reachable horizontal list of links.
  */
 export default function Reel() {
-  const { lang, booted } = useSite();
+  const { lang, theme, booted } = useSite();
+  const palette = paletteFor(theme);
   const t = T[lang];
   const gl = useWebGL2();
   const tokens = useThemeTokens();
@@ -72,11 +73,12 @@ export default function Reel() {
   }, [gl]);
 
   // Draw the posters when idle after boot, or right away once near.
+  // A theme switch draws the other palette; the current posters stay until it is ready.
   useEffect(() => {
     if (gl !== 'yes' || (!booted && !near)) return;
     let alive = true;
     const start = () => {
-      projectPosters('landscape').then(
+      projectPosters('landscape', palette).then(
         (urls) => {
           if (alive) setPosters(urls);
         },
@@ -93,7 +95,7 @@ export default function Reel() {
       if (idle) window.cancelIdleCallback(idle);
       window.clearTimeout(timer);
     };
-  }, [gl, booted, near]);
+  }, [gl, booted, near, palette]);
 
   const items = useMemo<GalleryItem[] | null>(
     () =>

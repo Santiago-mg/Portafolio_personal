@@ -462,16 +462,17 @@ const CircularGallery = ({
     let lastItems: GalleryItem[] | null = null;
     let typing = false;
 
-    const textureFor = (url: string): TextureEntry => {
+    /** `from`: the entry of the picture this one replaces in its slot; it stays on screen until the new one is decoded. */
+    const textureFor = (url: string, from?: TextureEntry): TextureEntry => {
       const existing = textures.get(url);
       if (existing) return existing;
-      const entry: TextureEntry = { texture: null, aspect: 1, ready: 0, loaded: false };
+      const entry: TextureEntry = from ? { ...from } : { texture: null, aspect: 1, ready: 0, loaded: false };
       textures.set(url, entry);
       const image = new Image();
       image.crossOrigin = 'anonymous';
       image.decoding = 'async';
       image.onload = () => {
-        if (!textures.has(url)) return;
+        if (textures.get(url) !== entry) return;
         const texture = gl.createTexture();
         gl.bindTexture(gl.TEXTURE_2D, texture);
         gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
@@ -486,6 +487,7 @@ const CircularGallery = ({
           const max = gl.getParameter(anisotropy.MAX_TEXTURE_MAX_ANISOTROPY_EXT);
           gl.texParameterf(gl.TEXTURE_2D, anisotropy.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, max));
         }
+        if (entry.texture) gl.deleteTexture(entry.texture); // the inherited picture, now replaced
         entry.texture = texture;
         entry.aspect = image.naturalWidth / Math.max(1, image.naturalHeight);
         entry.loaded = true;
@@ -495,13 +497,22 @@ const CircularGallery = ({
       return entry;
     };
 
-    const prune = (keepList: GalleryItem[]) => {
-      const keep = new Set(keepList.map((item) => item.image));
+    /** Follows a new item list: drops the textures nothing uses any more and loads the new ones. */
+    const syncTextures = (previous: GalleryItem[] | null, next: GalleryItem[]) => {
+      const keep = new Set(next.map((item) => item.image));
+      // A picture swapped in place (same slot, new image: a theme change) hands its texture on.
+      const heirs = new Map<string, TextureEntry>();
+      next.forEach((item, i) => {
+        const old = previous?.[i] && !keep.has(previous[i].image) ? textures.get(previous[i].image) : undefined;
+        if (old && !textures.has(item.image)) heirs.set(item.image, old);
+      });
+      const handed = new Set(heirs.values());
       textures.forEach((entry, url) => {
         if (keep.has(url)) return;
-        if (entry.texture) gl.deleteTexture(entry.texture);
+        if (entry.texture && !handed.has(entry)) gl.deleteTexture(entry.texture);
         textures.delete(url);
       });
+      next.forEach((item) => textureFor(item.image, heirs.get(item.image)));
     };
 
     const measure = () => {
@@ -755,9 +766,8 @@ const CircularGallery = ({
       const dt = last ? clamp((now - last) / 1000, 0.0005, 0.05) : 1 / 60;
       last = now;
       if (s.items !== lastItems) {
+        syncTextures(lastItems, s.items);
         lastItems = s.items;
-        prune(s.items);
-        s.items.forEach((item) => textureFor(item.image));
       }
       const idle = now - state.lastInput > 1800;
       const auto =
