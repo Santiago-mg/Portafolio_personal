@@ -7,13 +7,13 @@ import { lockScroll, trapTab } from '@/components/site/CommandPalette';
 const COPY = {
   en: {
     label: 'Menu', primary: 'Primary', home: 'Santiago González, back to top', close: 'Close menu',
-    links: [['work', 'Work'], ['quality', 'Quality'], ['skills', 'Skills'], ['about', 'About'], ['contact', 'Contact']],
+    links: [['show', 'In motion'], ['work', 'Work'], ['quality', 'Quality'], ['skills', 'Skills'], ['about', 'About'], ['contact', 'Contact']],
     language: 'Language', theme: 'Theme', hcLabel: 'High contrast',
     hire: 'Hire me', avail: 'Open to junior full-stack & QA roles and internships',
   },
   es: {
     label: 'Menú', primary: 'Principal', home: 'Santiago González, inicio', close: 'Cerrar menú',
-    links: [['work', 'Proyectos'], ['quality', 'Calidad'], ['skills', 'Habilidades'], ['about', 'Sobre mí'], ['contact', 'Contacto']],
+    links: [['show', 'En acción'], ['work', 'Proyectos'], ['quality', 'Calidad'], ['skills', 'Habilidades'], ['about', 'Sobre mí'], ['contact', 'Contacto']],
     language: 'Idioma', theme: 'Tema', hcLabel: 'Alto contraste',
     hire: 'Contrátame', avail: 'Disponible para roles junior full-stack, QA y prácticas',
   },
@@ -72,7 +72,7 @@ export default function MobileMenu({ onClose }: { onClose: (restoreFocus?: boole
       <nav className="mm-nav" aria-label={t.primary}>
         <ol className="plain mm-links">
           {t.links.map(([id, label], i) => (
-            <li key={id} style={{ animationDelay: `${[0, 50, 90, 120, 140][i]}ms` }}>
+            <li key={id} style={{ animationDelay: `${[0, 50, 90, 120, 140, 155][i]}ms` }}>
               <a href={`#${id}`} onClick={leave}><span className="meta" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span><span className="disp-s mm-link-t">{label}</span></a>
             </li>
           ))}
@@ -101,7 +101,7 @@ export default function MobileMenu({ onClose }: { onClose: (restoreFocus?: boole
         <p className="avail mm-avail"><span className="dot" />{t.avail}</p>
       </div>
       <div className="status mm-status">
-        <p className="mono"><span className="dot" />build 2026.11 · all checks passed</p>
+        <p className="mono"><span className="dot" />build 2026.12 · all checks passed</p>
       </div>
     </div>
   );

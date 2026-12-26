@@ -49,13 +49,13 @@ export default function About() {
         <div className="s7 t12 about-r">
           <ChapterLabel step={4} label="About" />
           <RevealText as="h2" id="about-h" className="disp-s t-h2 about-h">Building product and <em>raising the bar</em>, at the same time.</RevealText>
-          <p className="t-lead">I build complete web applications with React, TypeScript and Node.js, and I take seriously the part many leave for last: proving they work. On CelularPro, a team e-commerce project, I wrote E2E suites with Serenity/JS, Playwright and Cypress, visual regression with Argos and tests driven by AI agents — all running in a Jenkins pipeline with SonarQube that deploys to Vercel. On OpenCart, a widely used open-source e-commerce platform, I fixed 37 real defects in its code that our tests found. I&apos;m looking for a team where I can build product and raise the quality bar at the same time.</p>
+          <p className="t-lead">I build complete web applications with React, TypeScript and Node.js, and I take seriously the part many leave for last: proving they work. On CelularPro, a team e-commerce project, I wrote E2E suites with Serenity/JS, Playwright and Cypress, visual regression with Argos and tests driven by AI agents — all running in a Jenkins pipeline with SonarQube that deploys to Vercel. On OpenCart, a widely used open-source e-commerce platform, I fixed 37 real defects in its code that our tests found. Outside class I run my own Shopify store end to end: product research, landing pages, TikTok ads and video, with AI agents doing the repetitive part. I&apos;m looking for a team where I can build product and raise the quality bar at the same time.</p>
           <div className="spec about-spec">
             <dl className="ink-top">
               <dt>education</dt><dd>Systems Engineering · Universidad de Medellín</dd>
               <dt>location</dt><dd>Medellín, Colombia · open to remote</dd>
               <dt>languages</dt><dd>Spanish (native)</dd>
-              <dt>focus</dt><dd>Full-stack (TS · React · Node) + QA automation</dd>
+              <dt>focus</dt><dd>Full-stack (TS · React · Node), automation and QA</dd>
             </dl>
           </div>
         </div>

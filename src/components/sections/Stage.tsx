@@ -14,7 +14,7 @@ const T = {
     on: 'Show code version',
     off: 'Show photo',
     explore: 'Explore',
-    tag: ['Full-stack developer', 'QA automation', 'Medellín, CO'],
+    tag: ['Full-stack developer', 'Automation and QA', 'Ads and video', 'Medellín, CO'],
   },
   es: {
     a: ['Construyo', 'software'],
@@ -26,7 +26,7 @@ const T = {
     on: 'Ver versión en código',
     off: 'Ver foto',
     explore: 'Explorar',
-    tag: ['Desarrollador full-stack', 'QA automation', 'Medellín, CO'],
+    tag: ['Desarrollador full-stack', 'Automatización y QA', 'Pauta y video', 'Medellín, CO'],
   },
 };
 

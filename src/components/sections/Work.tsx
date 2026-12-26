@@ -1,10 +1,10 @@
 import ProjectPoster from '@/components/ProjectPoster';
 import SectionHead from '@/components/sections/SectionHead';
-import { FEATURED, MORE, type Project } from '@/content/projects';
+import { FEATURED, MORE, PROJECTS, type Project } from '@/content/projects';
 
-const SPANS = ['s7 t12', 's5 t12', 's6 t6', 's6 t6', 's4 t6', 's4 t6'];
-const SHOTS = ['shot-l', 'shot-l', 'shot-m', 'shot-m', 'shot-s', 'shot-s'];
-const DARK = new Set([2, 5]);
+const SPANS = ['s7 t12', 's5 t12', 's6 t6', 's6 t6', 's6 t6', 's6 t6', 's4 t6', 's4 t6'];
+const SHOTS = ['shot-l', 'shot-l', 'shot-m', 'shot-m', 'shot-m', 'shot-m', 'shot-s', 'shot-s'];
+const DARK = new Set([4, 5]);
 
 const NEW_TAB = ' (opens in a new tab)';
 
@@ -48,7 +48,12 @@ function Card({ p, i }: { p: Project; i: number }) {
               Private repo
             </span>
           ) : null}
-          <span className="tag tag-muted end">Case study soon</span>
+          {p.tour ? (
+            <a className="wl above" href={`#${p.tour}`}>
+              <span>See it in motion</span> <span className="ne" aria-hidden="true">↑</span>
+              <span className="sr"> — {p.name}</span>
+            </a>
+          ) : null}
         </div>
       </div>
     </article>
@@ -65,11 +70,11 @@ export default function Work() {
           step={1}
           label="Build"
           title={['Selected', 'work']}
-          intro="Six projects, each with the checks it passed. Team work is labelled as team work, and private repositories show no code link."
+          intro="Stores, apps and tools, as they look on screen, each with the checks it passed. Team work is labelled as team work, and private repositories show no code link."
         />
 
         <dl className="stats" aria-label="Work in numbers">
-          <div><dt>Projects:</dt> <dd>11</dd></div>
+          <div><dt>Projects:</dt> <dd>{PROJECTS.length}</dd></div>
           <div><dt>Tests written:</dt> <dd>1,000+</dd></div>
         </dl>
 

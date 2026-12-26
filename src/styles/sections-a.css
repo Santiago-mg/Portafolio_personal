@@ -233,8 +233,17 @@
 .sg .pp-num { position: absolute; right: 14px; bottom: -.14em; z-index: 0; font-size: clamp(120px, 42cqw, 300px); line-height: .8; color: transparent; -webkit-text-stroke: 1px var(--pp-line); user-select: none; pointer-events: none; }
 .sg .pp-checks { position: relative; z-index: 1; padding-top: 12px; border-top: 1px dashed var(--pp-line); }
 
+/* with a real capture: the drawing's title strip on top, the screen below. Hover scrolls it. */
+.sg .pp-photo { gap: 0; padding: 0; background-image: none; }
+.sg .pp-photo .pp-top { flex: none; padding: 10px 14px; border-bottom: 1px solid var(--pp-line); }
+.sg .pp-view { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+.sg .pp-view img { object-fit: cover; object-position: 50% 0; transition: object-position 900ms var(--ease-out); }
+@media (hover: hover) and (pointer: fine) {
+  .sg .card:hover .pp-view img, .sg .card:has(.card-link:focus-visible) .pp-view img { object-position: 50% 100%; transition: object-position 2600ms cubic-bezier(.4, 0, .3, 1); }
+}
+
 /* Reduced motion: no press-scale, arrow nudge or lift; the fades stay. */
 @media (prefers-reduced-motion: reduce) {
-  .sg .hc-tog, .sg .wl .ne, .sg .card .shot { transition: none; }
+  .sg .hc-tog, .sg .wl .ne, .sg .card .shot, .sg .pp-view img { transition: none !important; }
   .sg .hc-tog:active, .sg .wl:hover .ne, .sg .card:hover .shot { transform: none !important; }
 }

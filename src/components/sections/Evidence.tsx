@@ -3,6 +3,7 @@
 import { useEffect, useRef } from 'react';
 import { useSite, type Lang } from '@/components/site/SiteProvider';
 import DrawStroke from '@/components/fx/DrawStroke';
+import { PROJECTS } from '@/content/projects';
 
 type Cell = { to: number; suffix: string; label: string } | { check: true; label: string };
 
@@ -14,7 +15,7 @@ const COPY: Record<Lang, { aria: string; srcAria: string; cells: Cell[]; sources
       { to: 1000, suffix: '+', label: 'automated tests in projects I worked on' },
       { to: 37, suffix: '', label: 'real defects found & fixed' },
       { to: 20, suffix: '+', label: 'testing & quality tools used' },
-      { to: 11, suffix: '', label: 'projects built since 2023' },
+      { to: PROJECTS.length, suffix: '', label: 'projects built since 2023' },
       { check: true, label: 'SonarQube Quality Gate passed' },
     ],
     sources: [
@@ -32,7 +33,7 @@ const COPY: Record<Lang, { aria: string; srcAria: string; cells: Cell[]; sources
       { to: 1000, suffix: '+', label: 'pruebas automatizadas en proyectos en los que participé' },
       { to: 37, suffix: '', label: 'defectos reales encontrados y corregidos' },
       { to: 20, suffix: '+', label: 'herramientas de testing y calidad usadas' },
-      { to: 11, suffix: '', label: 'proyectos construidos desde 2023' },
+      { to: PROJECTS.length, suffix: '', label: 'proyectos construidos desde 2023' },
       { check: true, label: 'Quality Gate de SonarQube aprobado' },
     ],
     sources: [

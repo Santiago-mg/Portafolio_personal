@@ -37,7 +37,7 @@ export default function Skills() {
           <aside className="sk-panel" aria-live="polite" aria-label="Projects that demonstrate the selected skill">
             <p className="label">Demonstrated in</p>
             <p className="disp-s sk-name">{name}</p>
-            <p className="meta sk-count">{ids.length} of 13 projects</p>
+            <p className="meta sk-count">{ids.length} of {PROJECTS.length} projects</p>
             {note ? <p className="meta sk-note">{note}</p> : null}
             <ul className="sk-proj">
               {PROJECTS.map(([id, label]) => {

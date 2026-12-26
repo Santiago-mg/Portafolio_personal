@@ -1,3 +1,4 @@
+import { getImageProps } from 'next/image';
 import { PROJECTS, type Project } from '@/content/projects';
 
 /*
@@ -142,7 +143,53 @@ function fitName(ctx: CanvasRenderingContext2D, name: string, fonts: Fonts, maxW
   return two > one * 1.25 ? { size: two, lines: best } : { size: one, lines: [name] };
 }
 
-function drawPoster(ctx: CanvasRenderingContext2D, format: PosterFormat, C: Palette, p: Project, index: number, fonts: Fonts) {
+/** The sheet with a real capture: a title strip and the screen. The gallery already prints the name below. */
+function drawShot(ctx: CanvasRenderingContext2D, format: PosterFormat, C: Palette, p: Project, fig: string, fonts: Fonts, shot: HTMLImageElement) {
+  const { width: W, height: H } = POSTER_SIZE[format];
+  const s = W / DESIGN_WIDTH[format];
+  const pad = 14 * s;
+  const top = 32 * s;
+  const viewH = H - top;
+
+  // cover, anchored to the top of the screen
+  const k = Math.max(W / shot.naturalWidth, viewH / shot.naturalHeight);
+  const sw = W / k;
+  ctx.drawImage(shot, (shot.naturalWidth - sw) / 2, 0, sw, viewH / k, 0, top, W, viewH);
+
+  ctx.textBaseline = 'middle';
+  setFont(ctx, 500, 12 * s, fonts.text);
+  const figText = `FIG. ${fig} · ${p.year}`.toUpperCase();
+  ctx.fillStyle = C.ink;
+  ctx.fillText(figText, pad, top / 2);
+  const max = W - pad * 2 - ctx.measureText(figText).width - 16 * s;
+  ctx.textAlign = 'right';
+  ctx.fillStyle = C.mute;
+  ctx.fillText(ellipsize(ctx, shortKind(p.kind).toUpperCase(), max), W - pad, top / 2);
+
+  ctx.strokeStyle = C.line;
+  ctx.lineWidth = Math.max(1, s);
+  ctx.beginPath();
+  ctx.moveTo(0, Math.round(top) + 0.5);
+  ctx.lineTo(W, Math.round(top) + 0.5);
+  ctx.stroke();
+  ctx.strokeRect(s / 2, s / 2, W - s, H - s);
+}
+
+/** Resolves to null when the capture fails: the project then gets its typographic poster. */
+async function loadShot(p: Project): Promise<HTMLImageElement | null> {
+  if (!p.shot) return null;
+  const im = new Image();
+  // asks for the 828 px version (the 2x of 414): these posters are 800 px wide
+  im.src = getImageProps({ src: p.shot.src, alt: '', width: 414, height: 259 }).props.src;
+  try {
+    await im.decode();
+    return im;
+  } catch {
+    return null;
+  }
+}
+
+function drawPoster(ctx: CanvasRenderingContext2D, format: PosterFormat, C: Palette, p: Project, index: number, fonts: Fonts, shot: HTMLImageElement | null) {
   const { width: W, height: H } = POSTER_SIZE[format];
   const s = W / DESIGN_WIDTH[format]; // CSS px → canvas px
   const padX = 18 * s;
@@ -160,6 +207,12 @@ function drawPoster(ctx: CanvasRenderingContext2D, format: PosterFormat, C: Pale
   // charcoal ground (flat: colour belongs to imagery, not to the sheet)
   ctx.fillStyle = C.bg;
   ctx.fillRect(0, 0, W, H);
+
+  if (shot) {
+    drawShot(ctx, format, C, p, fig, fonts, shot);
+    ctx.restore();
+    return;
+  }
 
   // blueprint grid (24 px cells at design size)
   const cell = 24 * s;
@@ -303,7 +356,7 @@ function encode(canvas: HTMLCanvasElement): Promise<string> {
 const yieldToMain = () => new Promise<void>((r) => window.setTimeout(r, 0));
 
 async function render(format: PosterFormat, palette: PosterPalette): Promise<string[]> {
-  const fonts = await loadFonts();
+  const [fonts, shots] = await Promise.all([loadFonts(), Promise.all(PROJECTS.map(loadShot))]);
   const { width, height } = POSTER_SIZE[format];
   const canvas = document.createElement('canvas');
   canvas.width = width;
@@ -312,7 +365,7 @@ async function render(format: PosterFormat, palette: PosterPalette): Promise<str
   if (!ctx) throw new Error('2D canvas unavailable');
   const urls: string[] = [];
   for (let i = 0; i < PROJECTS.length; i++) {
-    drawPoster(ctx, format, PALETTES[palette], PROJECTS[i], i + 1, fonts);
+    drawPoster(ctx, format, PALETTES[palette], PROJECTS[i], i + 1, fonts, shots[i]);
     urls.push(await encode(canvas));
     await yieldToMain(); // one poster per task: no long main-thread blocks
   }

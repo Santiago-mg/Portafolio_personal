@@ -6,7 +6,8 @@ import SectionHead from '@/components/sections/SectionHead';
 type Item = { ver: string; cls?: string; meta: string; title: string; text?: string };
 const ITEMS: Item[] = [
   { ver: 'next', cls: 'ver-next', meta: 'unreleased', title: 'Looking for my first professional role' },
-  { ver: 'v1.0', cls: 'ver-cur', meta: 'Nov 2026', title: 'OpenCart QA', text: '534 tests, 37 real defects fixed, OWASP and a passed Quality Gate.' },
+  { ver: 'v1.1', cls: 'ver-cur', meta: 'Dec 2026', title: 'Stores, ads and video', text: 'Mercado Fijo with 15 landing pages from one Shopify template, a theme from scratch for a client, and a pipeline that edits video.' },
+  { ver: 'v1.0', meta: 'Nov 2026', title: 'OpenCart QA', text: '534 tests, 37 real defects fixed, OWASP and a passed Quality Gate.' },
   { ver: 'v0.9', meta: 'Oct 2026', title: 'CelularPro · Movies', text: 'Production-grade quality with 6+ test frameworks, AI applied to testing, Jenkins, SonarQube and Vercel. Plus an offline-first Flutter app.' },
   { ver: 'v0.8', meta: 'Aug–Oct 2026', title: 'LandingForge', text: 'Next.js, generative AI with Gemini, an admin panel and accessibility.' },
   { ver: 'v0.6', meta: 'Jun 2026', title: 'EstadiaPro', text: 'A three-layer monorepo with Docker and Kubernetes.' },
@@ -50,7 +51,7 @@ export default function Changelog() {
           step={4}
           label="Log"
           title="Changelog"
-          intro="From a first Python project in 2023 to a passed Quality Gate in November 2026. Newest first."
+          intro="From a first Python project in 2023 to stores, ads and video in December 2026. Newest first."
         />
         <ol className="tl" ref={ref}>
           {ITEMS.map((it, i) => (

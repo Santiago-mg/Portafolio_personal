@@ -20,15 +20,15 @@ const Check = () => (
 
 const T = {
   en: {
-    label: 'Full-stack developer · QA automation · Medellín, CO',
-    lead: 'Full-stack developer — TypeScript · React · Node.js — who designs with Clean Architecture and proves every feature with automated tests, from unit to E2E, security and accessibility. Systems Engineering student at Universidad de Medellín.',
+    label: 'Full-stack · Automation · Ads and video · Medellín, CO',
+    lead: 'Full-stack developer (TypeScript · React · Node.js) who proves every feature with automated tests. I also automate whole processes with AI agents, build Shopify stores, run their ads and edit the videos that feed them. Systems Engineering student at Universidad de Medellín.',
     see: 'See my work',
     avail: 'Open to junior full-stack & QA roles and internships',
     summary: 'Quality summary: 415 unit tests, 32 end-to-end scenarios, 37 defects fixed, Quality Gate passed.',
   },
   es: {
-    label: 'Desarrollador full-stack · QA automation · Medellín, CO',
-    lead: 'Desarrollador full-stack (TypeScript · React · Node.js) que diseña con Clean Architecture y demuestra cada funcionalidad con pruebas automatizadas: unitarias, E2E, seguridad y accesibilidad. Estudiante de Ingeniería de Sistemas en la Universidad de Medellín.',
+    label: 'Full-stack · Automatización · Pauta y video · Medellín, CO',
+    lead: 'Desarrollador full-stack (TypeScript · React · Node.js) que demuestra cada funcionalidad con pruebas automatizadas. También automatizo procesos completos con agentes de IA, construyo tiendas en Shopify, manejo su pauta y edito los videos que la alimentan. Estudiante de Ingeniería de Sistemas en la Universidad de Medellín.',
     see: 'Ver proyectos',
     avail: 'Disponible para roles junior full-stack, QA y prácticas',
     summary: 'Resumen de calidad: 415 pruebas unitarias, 32 escenarios E2E, 37 defectos corregidos, Quality Gate aprobado.',
@@ -78,7 +78,7 @@ export default function Hero() {
           <div className="hero-main">
             <p className="t-lead">{t.lead}</p>
             <div className="hero-cta">
-              <a className="b b-1" href="#work">{t.see} <span className="go">→</span></a>
+              <a className="b b-1" href="#show">{t.see} <span className="go">→</span></a>
               <a className="b b-t" href="https://github.com/Santiago-mg"><span className="ul">GitHub</span> <span className="go go-ne" aria-hidden="true">↗</span></a>
             </div>
             <p className="avail"><span className="dot" />{t.avail}</p>
@@ -88,6 +88,7 @@ export default function Hero() {
             <dl>
               <dt>stack</dt><dd>TypeScript · React · Node.js</dd>
               <dt>quality</dt><dd>Vitest · Playwright · Cypress · Serenity/JS</dd>
+              <dt>commerce</dt><dd>Shopify · Liquid · TikTok Ads · FFmpeg</dd>
               <dt>ship</dt><dd>Docker · Jenkins · SonarQube · Vercel</dd>
               <dt>based</dt><dd>Medellín, Colombia (UTC−5)</dd>
             </dl>

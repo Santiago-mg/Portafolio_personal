@@ -31,6 +31,8 @@ export const GROUP_ES: Record<string, string> = {
   'DevOps & cloud': 'DevOps y nube',
   Mobile: 'Móvil',
   AI: 'IA',
+  'Commerce & ads': 'Tiendas y pauta',
+  'Automation & video': 'Automatización y video',
   Practices: 'Prácticas',
 };
 

@@ -7,11 +7,13 @@ import MobileMenu from '@/components/site/MobileMenu';
 import { watchRoom } from './pillars/roomAt';
 
 const LINKS = {
-  en: [['work', 'Work'], ['quality', 'Quality'], ['skills', 'Skills'], ['about', 'About'], ['contact', 'Contact']],
-  es: [['work', 'Proyectos'], ['quality', 'Calidad'], ['skills', 'Habilidades'], ['about', 'Sobre mí'], ['contact', 'Contacto']],
+  en: [['show', 'In motion'], ['work', 'Work'], ['quality', 'Quality'], ['skills', 'Skills'], ['about', 'About'], ['contact', 'Contact']],
+  es: [['show', 'En acción'], ['work', 'Proyectos'], ['quality', 'Calidad'], ['skills', 'Habilidades'], ['about', 'Sobre mí'], ['contact', 'Contacto']],
 } as const;
 
-const TRACKED = ['work', 'quality', 'skills', 'about', 'contact'];
+/** Sections that light a tab. The four scroll chapters share the first one. */
+const CHAPTERS = ['show', 'landingforge', 'automation', 'video'];
+const TRACKED = [...CHAPTERS, 'work', 'quality', 'skills', 'about', 'contact'];
 
 export default function Nav() {
   const { theme, lang, setTheme, setLang } = useSite();
@@ -31,7 +33,7 @@ export default function Nav() {
     const io = new IntersectionObserver(
       (entries) => {
         for (const en of entries) {
-          const id = en.target.id;
+          const id = CHAPTERS.includes(en.target.id) ? 'show' : en.target.id;
           if (en.isIntersecting) setActive(id);
           else setActive((cur) => (cur === id ? null : cur));
         }

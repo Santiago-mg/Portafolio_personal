@@ -183,7 +183,7 @@ function Cover({ onWipe, onDone }: { onWipe: () => void; onDone: () => void }) {
         ))}
       </div>
       <span className="fx-boot-id">Santiago González</span>
-      <span className="fx-boot-build">build 2026.11</span>
+      <span className="fx-boot-build">build 2026.12</span>
       <span className="fx-boot-mark">SG</span>
       <span className="fx-boot-cap">
         <span className="fx-boot-cap-t">All checks passed</span>

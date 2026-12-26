@@ -17,13 +17,13 @@ const COPY: Record<Lang, {
     sections: 'Sections', elsewhere: 'Elsewhere', contact: 'Contact',
     links: [['#work', 'Work'], ['#quality', 'Quality'], ['#skills', 'Skills'], ['#about', 'About']],
     talk: 'Talk on GitHub', cv: 'CV', newTab: ' (opens in a new tab)',
-    status: 'build 2026.11 · all checks passed', source: 'Source on GitHub',
+    status: 'build 2026.12 · all checks passed', source: 'Source on GitHub',
   },
   es: {
     sections: 'Secciones', elsewhere: 'En otros sitios', contact: 'Contacto',
     links: [['#work', 'Proyectos'], ['#quality', 'Calidad'], ['#skills', 'Habilidades'], ['#about', 'Sobre mí']],
     talk: 'Hablemos en GitHub', cv: 'Hoja de vida', newTab: ' (se abre en una pestaña nueva)',
-    status: 'build 2026.11 · todas las verificaciones aprobadas', source: 'Código en GitHub',
+    status: 'build 2026.12 · todas las verificaciones aprobadas', source: 'Código en GitHub',
   },
 };
 

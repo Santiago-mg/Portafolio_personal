@@ -12,6 +12,7 @@ import '../styles/atlas-scenes.css';
 import '../styles/wall.css';
 import '../styles/clouds.css';
 import '../styles/rooms.css';
+import '../styles/showcase.css';
 import '../styles/contrast.css';
 
 // One grotesk for everything; a monospace only where the content is literally code.
@@ -21,9 +22,9 @@ const plexMono = IBM_Plex_Mono({ subsets: ['latin'], weight: ['400', '500'], var
 const serif = Instrument_Serif({ subsets: ['latin'], weight: '400', style: ['normal', 'italic'], variable: '--font-serif' });
 
 export const metadata: Metadata = {
-  title: 'Santiago González — Full-stack developer · QA automation',
+  title: 'Santiago González — Full-stack developer · Automation · Ads and video',
   description:
-    'Full-stack developer (TypeScript · React · Node.js) who proves every feature with automated tests. Medellín, Colombia.',
+    'Full-stack developer who automates whole processes, builds Shopify stores, runs their ads and edits their videos, with every feature tested. Medellín, Colombia.',
 };
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {

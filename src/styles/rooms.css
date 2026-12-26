@@ -80,6 +80,9 @@
 /* ---------- chrome over putty: nav fade, tabs, rail ---------- */
 .sg .nav::after { content: ""; position: absolute; inset: 0 0 -32px; background: linear-gradient(#c4c3b6 0%, rgba(196, 195, 182, .88) 45%, rgba(196, 195, 182, 0) 100%); opacity: 0; transition: opacity 200ms ease-in-out; pointer-events: none; }
 .sg .nav[data-room="putty"]::after { opacity: 1; }
+/* the charcoal fade must leave, or it shows as a grey band under the putty one */
+.sg .nav::before { transition: opacity 200ms ease-in-out; }
+.sg .nav[data-room="putty"]::before { opacity: 0; }
 .sg .nav-in { z-index: 1; }
 .sg .nav[data-room="putty"] {
   --paper: #c4c3b6; --ink: #000000; --ink-2: #2b2a27; --muted: #4a4946;
@@ -91,5 +94,5 @@
 .sg .rail[data-room="putty"] { background: #000; }
 
 @media (prefers-reduced-motion: reduce) {
-  .sg .nav::after, .sg .nav :is(.logo-mark, .nav-links a, .seg, .hc-tog, .b), .sg .rail { transition: none; }
+  .sg .nav::before, .sg .nav::after, .sg .nav :is(.logo-mark, .nav-links a, .seg, .hc-tog, .b), .sg .rail { transition: none; }
 }

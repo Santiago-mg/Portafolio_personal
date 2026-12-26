@@ -96,6 +96,10 @@ export default function CommandPalette({ onClose }: { onClose: (restoreFocus?: b
   const toastOn = !!toast?.msg;
 
   const sections: [string, string, string?][] = [
+    ['show', 'Go to Shopify pages'],
+    ['landingforge', 'Go to LandingForge'],
+    ['automation', 'Go to Automation'],
+    ['video', 'Go to Video and ads'],
     ['work', 'Go to Work', '01'],
     ['quality', 'Go to Quality', '02'],
     ['ship', 'Go to Ship'],

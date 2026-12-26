@@ -1,0 +1,167 @@
+/* =====================================================================
+   Showcase — four pinned chapters that show the projects themselves.
+   Static (server, no JS, reduced motion, short screens): an illustrated list.
+   [data-live]: a long track pins one stage; the scene follows the scroll.
+   ===================================================================== */
+.sg .sc {
+  /* ---- tunables ---- */
+  --sc-top: 128px;               /* header row, clear of the fixed two-row nav */
+  --sc-copy: 30rem;              /* measure of the copy column */
+  --sc-ground: var(--paper);
+  position: relative; isolation: isolate; background: var(--sc-ground);
+}
+.sg .sc-stage { position: relative; }
+.sg .sc-pic { position: absolute; inset: 0; z-index: 0; overflow: hidden; }
+.sg .sc-pic canvas[data-gl] { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+
+/* header: a drawing sheet's title row (same recipe as the process chapter) */
+.sg .sc-head { position: relative; z-index: 3; display: flex; justify-content: space-between; align-items: baseline; gap: 8px 24px; max-width: calc(var(--wrap) + 2 * var(--gutter)); margin: 0 auto; padding: 64px var(--gutter) 13px; }
+.sg .sc-head::after { content: ""; position: absolute; left: var(--gutter); right: var(--gutter); bottom: 0; height: 1px; background: var(--rule-2); }
+.sg .sc-h, .sg .sc-fig { font-family: var(--f-text); font-size: 12px; line-height: 14px; font-weight: 500; letter-spacing: 0; text-transform: uppercase; }
+.sg .sc-h { color: var(--ink); }
+.sg .sc-fig { color: var(--muted); text-align: right; }
+
+/* ---------- copy ---------- */
+.sg .sc-beats { list-style: none; margin: 0 auto; padding: 0 var(--gutter); max-width: calc(var(--wrap) + 2 * var(--gutter)); }
+.sg .sc-n { font-size: 14px; line-height: 16px; font-weight: 500; font-variant-numeric: tabular-nums; color: var(--ink); }
+.sg .sc-n span { color: var(--muted); }
+.sg .sc-t { margin-top: 18px; font-family: var(--f-disp); font-weight: 500; font-size: clamp(34px, 4.1vw, 60px); line-height: .92; letter-spacing: var(--track); text-transform: uppercase; color: var(--ink); text-wrap: balance; }
+.sg .sc-p { margin-top: 20px; max-width: 44ch; font-size: 17px; line-height: 25px; color: var(--ink-2); text-wrap: pretty; }
+.sg .sc-facts { list-style: none; margin: 20px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.sg .sc-facts li { display: inline-flex; align-items: center; min-height: 26px; padding: 2px 9px; border: 1px solid var(--rule-2); font-size: 12px; line-height: 16px; color: var(--ink-2); }
+.sg .sc-link { margin-top: 24px; }
+
+/* ---------- static layout ---------- */
+.sg .sc:not([data-live]) { border-top: 1px solid var(--rule); }
+.sg .sc:not([data-live]) .sc-beats { padding-top: 40px; padding-bottom: 96px; display: grid; gap: 72px; }
+.sg .sc:not([data-live]) .sc-beat { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 32px 64px; align-items: center; }
+.sg .sc-img img { display: block; width: 100%; height: auto; border: 1px solid var(--rule-2); }
+.sg .sc-img.is-tall { height: auto; max-height: 560px; overflow: hidden; border: 1px solid var(--rule-2); max-width: 340px; justify-self: center; width: 100%; }
+.sg .sc-img.is-tall img { border: 0; }
+@media (max-width: 900px) {
+  .sg .sc:not([data-live]) .sc-beat { grid-template-columns: minmax(0, 1fr); }
+  .sg .sc-img.is-tall { max-height: 460px; justify-self: start; }
+}
+
+/* ---------- live ---------- */
+.sg .sc[data-live] .sc-track { height: calc(var(--sc-len) * 100vh); height: calc(var(--sc-len) * 100svh); }
+.sg .sc[data-live] .sc-stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+.sg .sc[data-live] .sc-head { position: absolute; top: var(--sc-top); left: 0; right: 0; padding-top: 0; }
+.sg .sc[data-live] .sc-pic { opacity: 0; transition: opacity 700ms var(--ease-out); }
+.sg .sc[data-live][data-ready] .sc-pic { opacity: 1; }
+.sg .sc[data-live] .sc-beats { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.sg .sc[data-live] .sc-beat { position: absolute; left: var(--gutter); right: var(--gutter); bottom: clamp(32px, 9vh, 96px); }
+.sg .sc[data-live] .sc-copy { max-width: min(var(--sc-copy), 40vw); transition: opacity 340ms var(--ease-out), transform 620ms var(--ease-out); }
+.sg .sc[data-live] .sc-beat[data-pos="before"] .sc-copy { opacity: 0; transform: translate3d(0, -22px, 0); }
+.sg .sc[data-live] .sc-beat[data-pos="after"] .sc-copy { opacity: 0; transform: translate3d(0, 22px, 0); }
+.sg .sc[data-live] .sc-beat[data-pos="on"] .sc-copy { transition-delay: 160ms, 120ms; }
+.sg .sc[data-live] .sc-beat[data-pos="on"] a { pointer-events: auto; }
+
+@media (max-width: 1100px) { .sg .sc { --sc-top: 96px; } }
+@media (max-width: 767px), (max-aspect-ratio: 1/1) {
+  .sg .sc { --sc-top: 80px; }
+  .sg .sc-fig { display: none; }
+  .sg .sc-t { font-size: clamp(28px, 8.4vw, 44px); margin-top: 10px; }
+  .sg .sc-p { font-size: 15px; line-height: 21px; margin-top: 12px; }
+  .sg .sc-facts { margin-top: 12px; }
+  .sg .sc[data-live] .sc-copy { max-width: 36rem; }
+  .sg .sc[data-live] .sc-beat { bottom: 0; padding: 96px 0 28px; }
+  /* the copy sits on the ground colour, over the lower third of the picture */
+  .sg .sc[data-live] .sc-beats::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 62%; background: linear-gradient(to top, var(--sc-ground) 44%, transparent); }
+}
+
+/* ---------- 1 · pages ---------- */
+.sg .sc-sky { position: absolute; inset: 0; background: linear-gradient(to bottom, var(--sc-ground) 0%, #202826 34%, #2b3a38 66%, #41484a 88%, var(--sc-ground) 100%); }
+.sg .sc-pages[data-live] .sc-pic::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, color-mix(in srgb, var(--sc-ground) 82%, transparent) 0%, color-mix(in srgb, var(--sc-ground) 50%, transparent) 24%, transparent 48%), linear-gradient(to bottom, var(--sc-ground) 0%, color-mix(in srgb, var(--sc-ground) 92%, transparent) 13%, transparent 26%, transparent 88%, var(--sc-ground) 100%); }
+@media (max-width: 767px), (max-aspect-ratio: 1/1) {
+  .sg .sc-pages[data-live] .sc-pic::after { background: linear-gradient(to bottom, var(--sc-ground) 0%, color-mix(in srgb, var(--sc-ground) 88%, transparent) 9.5%, transparent 17%); }
+}
+
+/* ---------- 2 · LandingForge ---------- */
+.sg .sc-forge { --sc-ground: #111215; border-top: 1px solid var(--rule); } /* the app's own near-black */
+.sg .lf-cam { position: absolute; inset: 0; perspective: 1700px; perspective-origin: 60% 42%; }
+.sg .lf-deck, .sg .lf-stack { position: absolute; transform-style: preserve-3d; will-change: transform; }
+.sg .lf-pane, .sg .lf-plate { position: absolute; inset: 0; will-change: transform, opacity; }
+.sg .lf-pane img, .sg .lf-plate img { display: block; width: 100%; height: 100%; outline: 1px solid rgba(255, 253, 224, .2); outline-offset: -1px; }
+.sg .lf-pane:first-child { transform-style: flat; }
+.sg .lf-shade { position: absolute; inset: 0; background: var(--sc-ground); opacity: 0; pointer-events: none; }
+/* the photo inside the upload box of the screenshot (1440 × 900) */
+.sg .lf-film { position: absolute; left: calc(202 / 1440 * 100%); top: calc(566 / 900 * 100%); width: calc(280 / 1440 * 100%); aspect-ratio: 16 / 9; will-change: transform; }
+.sg .lf-plate img { box-shadow: 0 0 0 1px rgba(255, 253, 224, .28); }
+.sg .lf-pin { position: absolute; right: 0; bottom: 0; width: 1px; height: 1px; }
+.sg .lf-tag { position: absolute; left: 12px; top: -7px; z-index: 2; opacity: 0; display: flex; align-items: center; gap: 8px; font-size: 12px; line-height: 14px; font-weight: 500; text-transform: uppercase; white-space: nowrap; color: var(--ink); }
+.sg .lf-tag::before { content: ""; width: 28px; height: 1px; background: var(--ink); opacity: .6; margin-left: -12px; }
+.sg .lf-pal { position: absolute; left: 0; right: 0; bottom: 0; height: 8px; display: grid; grid-template-columns: 2fr repeat(4, 1fr); transform: scaleX(0); transform-origin: left; }
+.sg .sc-forge[data-live] .sc-pic::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, color-mix(in srgb, var(--sc-ground) 90%, transparent) 0%, color-mix(in srgb, var(--sc-ground) 62%, transparent) 24%, transparent 44%), linear-gradient(to bottom, var(--sc-ground) 0%, color-mix(in srgb, var(--sc-ground) 80%, transparent) 12%, transparent 24%); }
+.sg .sc-forge .lf-pal { z-index: 3; }
+@media (max-width: 767px), (max-aspect-ratio: 1/1) {
+  .sg .lf-cam { perspective: 1100px; perspective-origin: 50% 36%; }
+  .sg .sc-forge[data-live] .sc-pic::after { background: linear-gradient(to bottom, var(--sc-ground) 0%, transparent 18%); }
+  .sg .lf-tag { font-size: 11px; gap: 6px; }
+  .sg .lf-tag::before { width: 18px; }
+}
+
+/* ---------- 3 · the line ---------- */
+.sg .sc-line { border-top: 1px solid var(--rule); }
+.sg .ln-mark { position: absolute; left: 0; top: -44px; z-index: 1; opacity: 0; display: flex; gap: 8px; padding: 4px 7px; background: var(--paper); font-size: 12px; line-height: 14px; font-weight: 500; text-transform: uppercase; white-space: nowrap; color: var(--ink); will-change: transform; }
+.sg .ln-mark b { font-weight: 500; color: var(--muted); font-variant-numeric: tabular-nums; }
+.sg .ln-mark[data-on] { color: var(--pass-ink); }
+.sg .ln-mark[data-on] b { color: inherit; }
+.sg .sc-line[data-live] .sc-pic::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, var(--sc-ground) 0%, color-mix(in srgb, var(--sc-ground) 86%, transparent) 22%, transparent 42%), linear-gradient(to bottom, var(--sc-ground) 0%, color-mix(in srgb, var(--sc-ground) 90%, transparent) 12%, transparent 22%); }
+.sg .sc-line[data-live][data-beat="4"] .sc-pic::after { opacity: .7; }
+@media (max-width: 767px), (max-aspect-ratio: 1/1) {
+  .sg .sc-line[data-live] .sc-pic::after { background: linear-gradient(to bottom, var(--sc-ground) 0%, transparent 18%); }
+}
+
+/* ---------- 4 · the cut ---------- */
+.sg .sc-cut { --sc-ground: #141414; --ct-bed: #101010; border-top: 1px solid var(--rule); }
+/* The timeline takes the floor, so the copy hangs from the header instead. */
+.sg .sc-cut[data-live] .sc-beat { bottom: auto; top: calc(var(--sc-top) + 60px); }
+.sg .ct-screen { position: absolute; z-index: 2; overflow: hidden; background: #0c0c0c center / cover; box-shadow: 0 0 0 1px rgba(255, 253, 224, .22), 0 30px 60px -20px rgba(0, 0, 0, .8); will-change: transform; container-type: inline-size; }
+.sg .ct-take { z-index: 1; opacity: 0; }
+.sg .ct-screen canvas { display: block; width: 100%; height: 100%; }
+.sg .ct-hook, .sg .ct-cap { position: absolute; left: 6%; right: 6%; margin: 0; text-align: center; font-family: var(--f-text); font-weight: 700; color: #fff; text-shadow: 0 0 3px #000, 0 1px 2px #000, 0 0 8px rgba(0, 0, 0, .6); text-wrap: balance; }
+.sg .ct-hook { top: 12%; font-size: 7.4cqw; line-height: 1.16; opacity: 0; }
+.sg .ct-cap { top: 67%; font-size: 7cqw; line-height: 1.15; }
+.sg .ct-angle { position: absolute; left: 0; bottom: 0; padding: 7cqw 6cqw; font-size: 9cqw; line-height: 1; font-weight: 500; color: #fffde0; text-transform: uppercase; background: linear-gradient(to top, rgba(12, 12, 12, .9), rgba(12, 12, 12, 0)); right: 0; }
+.sg .ct-angle-0 { opacity: 0; transition: opacity 300ms var(--ease-out); }
+.sg .sc-cut[data-beat="3"] .ct-angle-0 { opacity: 1; }
+.sg .ct-code { position: absolute; z-index: 2; left: var(--head, 68%); bottom: 236px; margin: 0; transform: translateX(-50%); font-family: var(--f-code); font-size: 12px; line-height: 16px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+.sg .ct-table { position: absolute; left: 0; right: 0; bottom: 20px; height: 206px; overflow: hidden; border-top: 1px solid var(--rule-2); border-bottom: 1px solid var(--rule-2); background: var(--ct-bed); will-change: transform, opacity; }
+.sg .ct-names { position: absolute; z-index: 3; left: 0; top: 24px; bottom: 0; width: calc(var(--edge) + 92px); margin: 0; padding: 0 0 0 var(--edge); list-style: none; background: linear-gradient(90deg, var(--ct-bed) 78%, rgba(16, 16, 16, 0)); display: grid; grid-template-rows: 72px 30px 46px 26px; align-items: center; }
+.sg .ct-names li { font-size: 12px; line-height: 14px; font-weight: 500; color: var(--ink-2); }
+.sg .ct-reel { position: absolute; left: var(--head, 68%); top: 0; bottom: 0; width: 0; will-change: transform; }
+.sg .ct-reel i { position: absolute; left: calc(var(--a) * var(--sec, 48px)); width: calc(var(--l) * var(--sec, 48px)); font-style: normal; }
+.sg .ct-ruler { position: absolute; top: 0; height: 24px; }
+.sg .ct-ruler i { width: auto; top: 6px; padding-left: 5px; border-left: 1px solid var(--rule-2); font-size: 11px; line-height: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.sg .ct-track { position: absolute; left: 0; }
+.sg .ct-v { top: 28px; } .sg .ct-c { top: 99px; } .sg .ct-w { top: 129px; } .sg .ct-r { top: 177px; }
+.sg .ct-v i { height: 64px; background: #222 0 0 / auto 100% repeat-x; box-shadow: inset 0 0 0 1px var(--ct-bed); opacity: .5; transition: opacity 160ms linear; }
+.sg .ct-v i[data-on] { opacity: 1; box-shadow: inset 0 0 0 1px var(--ink); }
+.sg .ct-c i { height: 22px; margin-right: 1px; padding: 0 5px; overflow: hidden; white-space: nowrap; font-size: 11px; line-height: 21px; color: var(--ink-2); background: #262622; box-shadow: inset -1px 0 0 var(--ct-bed); }
+.sg .ct-w svg { position: absolute; left: 0; top: 0; width: calc(var(--l) * var(--sec, 48px)); height: 42px; }
+.sg .ct-w path { fill: #8f8e85; }
+.sg .ct-r i { height: 16px; background: var(--pending); opacity: .85; }
+.sg .ct-head { position: absolute; z-index: 2; left: var(--head, 68%); top: 0; bottom: 0; width: 1px; background: var(--ink); }
+.sg .ct-head::before { content: ""; position: absolute; left: -4px; top: 0; width: 9px; height: 9px; background: var(--ink); clip-path: polygon(0 0, 100% 0, 50% 100%); }
+
+.sg .ct-rules { position: absolute; z-index: 2; visibility: hidden; right: var(--edge); bottom: clamp(32px, 8vh, 80px); width: min(52vw, 700px); }
+.sg .ct-rule { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin: 0; padding: 13px 0; border-top: 1px solid var(--rule-2); font-size: 18px; line-height: 24px; color: var(--ink); }
+.sg .ct-rule span:first-child { color: var(--ink-2); }
+.sg .ct-rule-h, .sg .ct-rule-h span { border-top: 0; padding: 0 0 9px; font-size: 12px; line-height: 14px; font-weight: 500; color: var(--muted); }
+.sg .ct-rule-h span { padding: 0; }
+
+@media (max-width: 767px), (max-aspect-ratio: 1/1) {
+  .sg .sc-cut[data-live] .sc-beat { top: auto; bottom: 0; }
+  .sg .sc-cut[data-live] .sc-beats::before { height: 262px; background: var(--sc-ground); }
+  .sg .ct-code { display: none; }
+  /* the versions are small here: their names run up the side instead */
+  .sg .ct-angle { right: auto; top: 0; padding: 8cqw 5cqw 8cqw 8cqw; writing-mode: vertical-rl; rotate: 180deg; font-size: 17cqw; background: linear-gradient(to left, rgba(12, 12, 12, .85), rgba(12, 12, 12, 0)); }
+  .sg .ct-table { bottom: auto; height: 96px; }
+  .sg .ct-names, .sg .ct-w, .sg .ct-r { display: none; }
+  .sg .ct-v { top: 22px; } .sg .ct-v i { height: 44px; }
+  .sg .ct-c { top: 70px; }
+  .sg .ct-rules { left: var(--gutter); right: var(--gutter); width: auto; bottom: auto; }
+  .sg .ct-rule { font-size: 14px; line-height: 18px; padding: 8px 0; gap: 12px; }
+}
